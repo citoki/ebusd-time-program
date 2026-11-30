@@ -3,8 +3,8 @@ import type { ProgramId, ProgramSpec } from "./model/types.js";
 import { PREVIEW_DAYS, type PreviewDays } from "./model/week.js";
 
 export type DefaultDays = "all" | "weekdays" | "weekend" | "today";
-export type CardTheme = "vaillant" | "saunier-duval" | "default";
-export const THEMES: readonly CardTheme[] = ["vaillant", "saunier-duval", "default"];
+export type CardTheme = "vaillant" | "saunier-duval" | "saunier-duval-dark" | "default";
+export const THEMES: readonly CardTheme[] = ["vaillant", "saunier-duval", "saunier-duval-dark", "default"];
 /** Old theme names still accepted in existing configs. */
 const THEME_ALIASES: Readonly<Record<string, CardTheme>> = { brand: "vaillant" };
 export type CardLayout = "auto" | "wide" | "narrow";
@@ -60,6 +60,7 @@ export interface CardConfig {
   /**
    * `vaillant` (default): the card's own dark look, teal accent, red heating times.
    * `saunier-duval`: light look in Saunier Duval red, as in the MiGo Link app.
+   * `saunier-duval-dark`: dark look in Saunier Duval red.
    * `default`: the HA theme, with its primary and accent colour.
    */
   theme?: CardTheme;

@@ -71,6 +71,7 @@ export function mountSettingsBar(config: CardConfig, reconfigure: () => void): v
       options: [
         ["vaillant", "vaillant"],
         ["saunier-duval", "saunier-duval"],
+        ["saunier-duval-dark", "saunier-duval-dark"],
         ["default", "default (HA theme)"],
       ],
       apply: (v) => {
