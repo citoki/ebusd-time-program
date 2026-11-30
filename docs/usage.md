@@ -124,7 +124,7 @@ On wide dashboards (card width from 720 px) the card uses two columns, on phones
 `layout: wide` or `layout: narrow`.
 
 `theme: vaillant` (default) is the card's own dark design with teal accents and red heating times.
-`theme: saunier-duval` is a light design in Saunier Duval red.
+`theme: saunier-duval` is a light design in Saunier Duval red, `theme: saunier-duval-dark` a dark one.
 `theme: default` follows your Home Assistant theme and uses its primary and accent colours. Any accent colour can
 be set with `accent`.
 
