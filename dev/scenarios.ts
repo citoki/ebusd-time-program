@@ -2,7 +2,7 @@ import { programEntityIds } from "../src/adapters/mqtt.js";
 import { entityId, type ResolvedConfig } from "../src/config.js";
 import type { HassEntity } from "../src/hass.js";
 import { readMessage } from "../src/model/payload.js";
-import { MAX_SLOTS, PROGRAMS } from "../src/model/programs.js";
+import { PROGRAMS } from "../src/model/programs.js";
 import type { Day, ProgramSpec } from "../src/model/types.js";
 import type { FakeEbusd } from "../test/fake-ebusd.js";
 import { sampleStates } from "../test/fixtures/hass-states.js";
@@ -37,7 +37,7 @@ function setAll(states: Record<string, HassEntity>, cfg: ResolvedConfig, spec: P
 /** The slot sensors of some days (count stays known), like ebusd not having read them yet. */
 function setDays(states: Record<string, HassEntity>, cfg: ResolvedConfig, spec: ProgramSpec, days: Day[], state: string) {
   for (const day of days) {
-    for (let s = 0; s < MAX_SLOTS; s++) {
+    for (let s = 0; s < spec.maxSlots; s++) {
       const msg = readMessage(spec, day, s);
       for (const field of ["htm", "htm_1", "slottemp"]) {
         const id = entityId(cfg, msg, field);

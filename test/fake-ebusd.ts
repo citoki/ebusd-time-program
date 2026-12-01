@@ -2,7 +2,7 @@ import { countField, detectCountMessage, FIELD, readProgram } from "../src/adapt
 import { entityId, type ResolvedConfig } from "../src/config.js";
 import type { Hass, HassEntity } from "../src/hass.js";
 import { readMessage, writeMessage } from "../src/model/payload.js";
-import { MAX_SLOTS, PROGRAMS } from "../src/model/programs.js";
+import { PROGRAMS } from "../src/model/programs.js";
 import { DAYS, type Day, type ProgramSpec, type Slot } from "../src/model/types.js";
 
 /**
@@ -225,7 +225,7 @@ export class FakeEbusd {
   /** Message names ebusd reads for a program: the count message, then each day's slots. */
   readMessages(spec: ProgramSpec): string[] {
     const count = `${spec.messagePrefix}_${detectCountMessage(this.hass(), this.cfg, spec) ?? "Timeframes"}`;
-    return [count, ...DAYS.flatMap((day) => Array.from({ length: MAX_SLOTS }, (_, s) => readMessage(spec, day, s)))];
+    return [count, ...DAYS.flatMap((day) => Array.from({ length: spec.maxSlots }, (_, s) => readMessage(spec, day, s)))];
   }
 
   private onGet(message: string): void {
@@ -241,7 +241,7 @@ export class FakeEbusd {
         });
       }
       for (const day of DAYS) {
-        for (let s = 0; s < MAX_SLOTS; s++) {
+        for (let s = 0; s < spec.maxSlots; s++) {
           const msg = readMessage(spec, day, s);
           if (msg !== message) continue;
           const slot = this.controllerDay(spec, day)[s];

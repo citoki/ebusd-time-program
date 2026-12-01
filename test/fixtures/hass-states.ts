@@ -2,7 +2,7 @@ import { countField, FIELD } from "../../src/adapters/mqtt.js";
 import { entityId, resolveConfig } from "../../src/config.js";
 import type { HassEntity } from "../../src/hass.js";
 import { readMessage } from "../../src/model/payload.js";
-import { MAX_SLOTS, PROGRAMS } from "../../src/model/programs.js";
+import { PROGRAMS } from "../../src/model/programs.js";
 import { DAYS, type ProgramId, type Slot, type Week } from "../../src/model/types.js";
 
 /**
@@ -61,7 +61,7 @@ export function sampleStates(weeks: Partial<Record<ProgramId, Week>> = SAMPLE_WE
     DAYS.forEach((day, i) => {
       set(entityId(cfg, `${spec.messagePrefix}_Timeframes`, countField(i)), String(days[day].length));
       // ebusd reads unused slots as 00:00–00:00 without a temperature
-      for (let s = 0; s < MAX_SLOTS; s++) {
+      for (let s = 0; s < spec.maxSlots; s++) {
         const slot = days[day][s];
         const msg = readMessage(spec, day, s);
         set(entityId(cfg, msg, FIELD.start), slot?.start ?? "00:00");

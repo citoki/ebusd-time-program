@@ -217,6 +217,9 @@ describe("suggestSlot", () => {
       { start: "05:00", end: "06:00" },
     ];
     expect(suggestSlot(three, cc)).toBeNull();
+    expect(suggestSlot(three.map((s) => ({ ...s, temp: 20 })), z1)).not.toBeNull();
+    const twelve: Slot[] = Array.from({ length: 12 }, (_, i) => ({ start: `${String(i + 1).padStart(2, "0")}:00`, end: `${String(i + 1).padStart(2, "0")}:30`, temp: 20 }));
+    expect(suggestSlot(twelve, z1)).toBeNull();
     expect(suggestSlot([{ start: "00:00", end: "24:00" }], cc)).toBeNull();
   });
 

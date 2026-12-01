@@ -64,6 +64,28 @@ export const cardStyles = css`
     /* the add button on light pink */
     --etp-add-bg: #fbeaef;
   }
+  /* theme: saunier-duval-dark - dark surfaces of the vaillant look with Saunier Duval red;
+     the accent is a lighter red so red text stays readable on the dark background */
+  :host([data-theme="saunier-duval-dark"]) {
+    --etp-accent: #e8385c;
+    --etp-on-accent: #fff;
+    --etp-heat: #cc0033;
+    --etp-heat-text: #fff;
+    --etp-surface: #1c1c1e;
+    --etp-surface-2: #2a2a2d;
+    --etp-text: #f2f2f2;
+    --etp-muted: #9a9a9e;
+    --etp-divider: rgba(255, 255, 255, 0.12);
+    --etp-temp-cold: #4f8bd6;
+    --etp-temp-mid: #dda21d;
+    --etp-temp-warm: #e8385c;
+    --etp-ok: #43a047;
+    --etp-busy: #dda21d;
+    --etp-warn: #e8711c;
+    --etp-error: #db4437;
+    /* the add button on dark red */
+    --etp-add-bg: #3a1a22;
+  }
   /* theme: default - follow the HA theme: primary colour as accent, accent colour for heating times */
   :host([data-theme="default"]) {
     --etp-accent: var(--primary-color, #03a9f4);

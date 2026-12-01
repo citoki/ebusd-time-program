@@ -12,8 +12,9 @@ automatically. For the time programs they are not complete yet, so you need a **
     - read only the **first slot** of each day (`Z1Timer_Monday0`, but no `…Monday1` and `…Monday2`),
     - read and write hot water slots **without a temperature**.
 
-    The controller has up to three slots per day, with a temperature for zones and hot water. The card needs all
-    of them, otherwise a program stays at **Waiting for values from eBUSd**.
+    The controller has up to 12 slots per day for zones and 3 for hot water and circulation, with a temperature
+    for zones and hot water. The card needs every slot a day uses, otherwise a program stays at
+    **Waiting for values from eBUSd**.
 
 ## 1. Use a local copy of the definitions
 
@@ -73,10 +74,15 @@ Each program needs three kinds of messages in `15.ctlv2.csv`. `<P>` is the progr
 | Message | Direction | Fields the card uses |
 |---|---|---|
 | `<P>_Timeslots` (older configs: `_Timeframes`) | read, polled | `slotcount`, `slotcount_1` … `slotcount_6` (Monday … Sunday) |
-| `<P>_<Day>0`, `<P>_<Day>1`, `<P>_<Day>2` | read, polled | `htm` (start), `htm_1` (end), `slottemp` (not for circulation) |
+| `<P>_<Day>0`, `<P>_<Day>1`, `<P>_<Day>2` (zones up to `<P>_<Day>11`) | read, polled | `htm` (start), `htm_1` (end), `slottemp` (not for circulation) |
 | `<P>_<Day>` | write | `slotindex`, `slotcount`, `htm`, `htm_1`, `slottemp` (circulation: a constant instead) |
 
 So per program: one count message, 21 read messages (7 days × 3 slots) and 7 write messages.
+
+Heating zones can have up to **12 slots** per day (hot water and circulation: 3). If you use more than 3 slots on a
+zone, add the read messages `<P>_<Day>3` … `<P>_<Day>11` (slot bytes `03` … `0b`) as far as you need them; a day
+with more slots than read messages stays at **Waiting for values from eBUSd**. The write message is the same for
+any number of slots.
 
 ### Example: zone 1, Monday
 
@@ -106,7 +112,7 @@ All timer messages use `b555`. The id encodes program, day and slot:
 | `ZZ` zone | `00` zone 1, `01` zone 2, `02` zone 3 (hot water and circulation: `00`) |
 | `TT` type | `00` heating, `02` hot water, `03` circulation |
 | `DD` day | `00` Monday … `06` Sunday |
-| `SS` slot | `00`, `01`, `02` |
+| `SS` slot | `00` … `02` (zones: up to `0b`) |
 
 For example hot water: `HwcTimer_Timeslots` = `a40002`, `HwcTimer_Monday0` = `a500020000`,
 `HwcTimer_Monday` = `a6000200`. Zone 2: `Z2Timer_Monday0` = `a501000000`.

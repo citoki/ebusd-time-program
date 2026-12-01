@@ -64,6 +64,7 @@ describe("config", () => {
   it("theme: vaillant by default, saunier-duval or HA theme on request; accent overrides the colour", () => {
     expect(cfg.theme).toBe("vaillant");
     expect(resolveConfig({ type: "x", theme: "saunier-duval" }).theme).toBe("saunier-duval");
+    expect(resolveConfig({ type: "x", theme: "saunier-duval-dark" }).theme).toBe("saunier-duval-dark");
     expect(resolveConfig({ type: "x", theme: "brand" as never }).theme).toBe("vaillant");
     expect(resolveConfig({ type: "x", theme: "default" }).theme).toBe("default");
     expect(() => resolveConfig({ type: "x", theme: "dark" as never })).toThrow('Unknown theme "dark"');

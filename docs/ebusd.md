@@ -20,13 +20,13 @@ You need:
   [Home Assistant add-on](https://github.com/LukasGrebe/ha-addons), with MQTT enabled
 - Home Assistant MQTT discovery in ebusd (`--mqttint=/etc/ebusd/mqtt-hassio.cfg`), see the
   [ebusd MQTT wiki](https://github.com/john30/ebusd/wiki/MQTT-integration)
-- the controller's message definitions, e.g. `15.ctlv2.csv` for the VRC 720, with **all three slots per day**
+- the controller's message definitions, e.g. `15.ctlv2.csv` for the VRC 720, with **all slots per day**
   of the `…Timer_<Day>` messages. The upstream definitions don't have them yet, see
   [ebusd configuration](ebusd-config.md)
 
 ## What the card reads
 
-For each program and day the controller has up to three slots. ebusd exposes each slot as one message, and
+For each program and day the controller has up to 12 slots (zones) or 3 slots (hot water, circulation). ebusd exposes each slot as one message, and
 discovery turns its fields into sensors. With the defaults (`mqtt_prefix: ebusd`, `circuit: ctlv2`):
 
 | Entity | Content |
@@ -34,7 +34,7 @@ discovery turns its fields into sensors. With the defaults (`mqtt_prefix: ebusd`
 | `sensor.ebusd_ctlv2_z1timer_monday0_htm` | start of slot 0 on Monday, e.g. `06:00` |
 | `sensor.ebusd_ctlv2_z1timer_monday0_htm_1` | end of slot 0 |
 | `sensor.ebusd_ctlv2_z1timer_monday0_slottemp` | temperature of slot 0 (zones and hot water) |
-| `sensor.ebusd_ctlv2_z1timer_monday1_…`, `…monday2_…` | slots 1 and 2 |
+| `sensor.ebusd_ctlv2_z1timer_monday1_…` … `…monday11_…` | slots 1 … 11 (hot water and circulation: up to 2) |
 | `sensor.ebusd_ctlv2_z1timer_timeslots_slotcount` | number of slots on Monday |
 | `sensor.ebusd_ctlv2_z1timer_timeslots_slotcount_1` … `_6` | number of slots Tuesday … Sunday |
 | `sensor.ebusd_ctlv2_z1setbacktemp` | set-back temperature of zone 1, shown in the info text (optional; `number.…` when writes are discovered too; older configs: `…_z1nighttemp`) |

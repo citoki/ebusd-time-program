@@ -17,7 +17,9 @@ the program of one of them; pick which day to start from, or **Start empty**. Wh
 
 ## Edit time slots
 
-Each day has up to **3 slots**. Times are set in 10-minute steps, `24:00` is allowed as an end time. Some controllers
+Each day has up to **12 slots** for heating zones and up to **3 slots** for hot water and circulation. These are
+the controller's limits: the VRC 720 documentation allows 12 slots for zones, even though the myVAILLANT app only
+offers 3. Times are set in 10-minute steps, `24:00` is allowed as an end time. Some controllers
 (e.g. Saunier Duval BASS3) also accept single minutes, such as `17:22` written directly via eBUS: the card shows
 and keeps such times; changing one moves it to the next 10-minute step.
 
@@ -124,7 +126,7 @@ On wide dashboards (card width from 720 px) the card uses two columns, on phones
 `layout: wide` or `layout: narrow`.
 
 `theme: vaillant` (default) is the card's own dark design with teal accents and red heating times.
-`theme: saunier-duval` is a light design in Saunier Duval red.
+`theme: saunier-duval` is a light design in Saunier Duval red, `theme: saunier-duval-dark` a dark one.
 `theme: default` follows your Home Assistant theme and uses its primary and accent colours. Any accent colour can
 be set with `accent`.
 
