@@ -102,8 +102,8 @@ stacked: true      # all programs below each other instead of tabs
 ![Preview mode with all programs stacked](assets/preview-stacked.webp){ .shot .card }
 
 If all slots of a program have the same temperature it is shown once in the heading (**Hot water · 50.0 °C**);
-otherwise slots of 90 minutes or more show their temperature inside the bar. Change this with
-[`temp_labels`](options.md).
+otherwise slots of 90 minutes or more show their temperature inside the bar. The week chart in edit mode does the
+same, including unsaved changes. Change this with [`temp_labels`](options.md).
 
 For a small glance card, show only today, or today and tomorrow, and leave out the written slots:
 

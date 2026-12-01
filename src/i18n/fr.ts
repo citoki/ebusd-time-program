@@ -72,6 +72,8 @@ export const fr: Strings = {
   offlineHelpService: (integration: string) => `Impossible de lire ce programme via l'intégration ${integration}. Vérifiez qu'elle est chargée et connectée à ebusd.`,
   missingHelpService: (integration: string) => `Vérifiez que l'intégration ${integration} est installée (avec l'action read_time_program) et le message_prefix du programme.`,
   missingZone: (name: string, id: string) => `Si cette installation n’a pas de ${name}, retirez ${id} de programs.`,
+  unreadableSlots: (days: string, message: string) => `Plus de plages qu’ebusd ne peut en lire le ${days} : aucun capteur pour ${message}. Ajoutez les messages de lecture jusqu’à la plage 11 dans la configuration d’ebusd. Si vous venez de les ajouter, attendez qu’ebusd les ait lus.`,
+  unreadableService: (days: string, integration: string) => `${integration} ne peut pas lire toutes les plages du ${days}. Mettez à jour l’intégration et ses définitions de messages.`,
   startEmpty: "Commencer vide",
   unsaved: "modifications non enregistrées",
   addSlot: "Ajouter une plage",

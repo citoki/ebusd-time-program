@@ -77,6 +77,8 @@ export const en = {
   offlineHelpService: (integration: string) => `Could not read this program through the ${integration} integration. Check that it is loaded and connected to ebusd.`,
   missingHelpService: (integration: string) => `Check that the ${integration} integration is installed (with the read_time_program action) and the program's message_prefix.`,
   missingZone: (name: string, id: string) => `If this system has no ${name}, remove ${id} from programs.`,
+  unreadableSlots: (days: string, message: string) => `More time slots than ebusd can read on ${days}: there is no sensor for ${message}. Add the read messages up to slot 11 to the ebusd configuration. If you just added them, wait until ebusd has read them.`,
+  unreadableService: (days: string, integration: string) => `${integration} cannot read all time slots of ${days}. Update the integration and its message definitions.`,
   startEmpty: "Start empty",
   unsaved: "unsaved changes",
   // slot editor

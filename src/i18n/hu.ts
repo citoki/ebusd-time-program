@@ -73,6 +73,8 @@ export const hu: Strings = {
   offlineHelpService: (integration: string) => `Ezt a programot nem sikerült beolvasni a ${integration} integráción keresztül. Ellenőrizze, hogy be van-e töltve és csatlakozik-e az ebusd-hez.`,
   missingHelpService: (integration: string) => `Ellenőrizze, hogy a ${integration} integráció telepítve van-e (a read_time_program művelettel), valamint a program message_prefix beállítását.`,
   missingZone: (name: string, id: string) => `Ha a rendszerben nincs ${name}, távolítsa el a(z) ${id} elemet a programs listából.`,
+  unreadableSlots: (days: string, message: string) => `Több idősáv, mint amennyit az ebusd olvasni tud (${days}): nincs érzékelő ehhez: ${message}. Adja hozzá az olvasó üzeneteket a 11. sávig az ebusd konfigurációjához. Ha most adta hozzá őket, várjon, amíg az ebusd beolvassa őket.`,
+  unreadableService: (days: string, integration: string) => `A(z) ${integration} nem tudja beolvasni az összes idősávot (${days}). Frissítse az integrációt és az üzenetdefinícióit.`,
   startEmpty: "Üresen kezdés",
   unsaved: "nem mentett módosítások",
   addSlot: "Idősáv hozzáadása",

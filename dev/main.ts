@@ -2,7 +2,8 @@ import "../src/ebusd-time-program-card.js";
 import { resolveConfig, type CardConfig } from "../src/config.js";
 import type { Hass } from "../src/hass.js";
 import { FakeEbusd } from "../test/fake-ebusd.js";
-import { sampleStates } from "../test/fixtures/hass-states.js";
+import { SAMPLE_WEEKS, sampleStates } from "../test/fixtures/hass-states.js";
+import { DAYS, type ProgramId, type Week } from "../src/model/types.js";
 import { mountScenarioBar } from "./scenarios.js";
 import { applyHaTheme, mountSettingsBar } from "./settings-bar.js";
 
@@ -14,13 +15,15 @@ import { applyHaTheme, mountSettingsBar } from "./settings-bar.js";
 //   nomqtt=1             hass without callService
 //   source=vaillant_ebus|arotherm_genia_ebusd  read/write through the (fake) integration's actions instead of MQTT
 //   refresh=60           service sources: seconds between reads (default 300)
-//   state=startup|weekend|slot|offline|nohwc   start in a sensor-state scenario (toolbar on the page)
+//   state=startup|weekend|slot|offline|noslotmsg|nohwc   start in a sensor-state scenario (toolbar on the page)
 //   programs=z1,z2,hwc   programs to show (the fake system has no Z2/Z3 sensors)
 //   lang=de|fr|en-GB|…   card language (default: hass.language = en)
-//   mode=preview  stacked=1   read-only preview card (stacked: all programs, no tabs)
+//   mode=preview  stacked=1   read-only preview card (stacked: all programs, no tabs);
+//                        without mode=preview three preview cards (week, today + tomorrow, today) are shown next to the edit cards
 //   labels=always|never  temperatures inside the bars (preview mode, default auto)
 //   range=today|today_tomorrow  preview rows (default week)   nolabel=1  hide the detail line
 //   layout=wide|narrow   force a layout (default auto)
+//   sample=touching      sample week with touching slots (runs of 2–4, as on a real VRC 720 Monday)
 //   theme=default        HA theme instead of the vaillant look; theme=saunier-duval light red look; theme=saunier-duval-dark dark red look; ha=light fakes a light HA theme
 //   (lang, theme and ha can also be switched with the selectors at the top of the page)
 const params = new URLSearchParams(location.search);
@@ -52,7 +55,25 @@ if (refresh) config.refresh_interval = Number(refresh);
 const timeout = params.get("timeout");
 if (timeout) config.verify_timeout = Number(timeout);
 
-const ebusd = new FakeEbusd(resolveConfig(config), sampleStates(), {
+/** Touching slots: changing only the temperature, runs of 2, 3 and 4, same and different temperatures. */
+const z1 = (...slots: [string, string, number][]) => slots.map(([start, end, temp]) => ({ start, end, temp }));
+const TOUCHING: Partial<Record<ProgramId, Week>> = {
+  z1: {
+    monday: z1(["00:00", "02:00", 22], ["02:40", "04:20", 20], ["04:20", "04:30", 20], ["04:40", "05:50", 20], ["05:50", "06:10", 20], ["06:30", "21:30", 24.5], ["21:30", "24:00", 22]),
+    tuesday: z1(["06:00", "08:00", 21], ["08:00", "12:00", 19], ["16:00", "22:00", 21]),
+    wednesday: z1(["05:00", "09:00", 21], ["09:00", "13:00", 19], ["13:00", "17:00", 21], ["17:00", "23:00", 22]),
+    thursday: z1(["06:00", "12:00", 21], ["12:00", "18:00", 21]),
+    friday: z1(["06:00", "08:00", 21], ["16:00", "22:00", 21]),
+    saturday: z1(["07:30", "12:00", 21.5], ["12:00", "15:00", 20], ["15:00", "22:30", 21.5]),
+    sunday: z1(["07:30", "12:00", 21.5], ["15:00", "22:30", 21.5]),
+  },
+  hwc: SAMPLE_WEEKS.hwc!,
+  cc: Object.fromEntries(
+    DAYS.map((d) => [d, [{ start: "06:00", end: "06:30" }, { start: "06:30", end: "07:00" }, { start: "18:00", end: "18:10" }]]),
+  ) as Week,
+};
+
+const ebusd = new FakeEbusd(resolveConfig(config), sampleStates(params.get("sample") === "touching" ? TOUCHING : SAMPLE_WEEKS), {
   delay: Number(params.get("delay") ?? 300),
   ignoreWrites: new Set((params.get("ignore") ?? "").split(",").filter(Boolean)),
 });
@@ -81,9 +102,33 @@ ebusd.publish = (topic, payload) => {
   return publish(topic, payload);
 };
 
-for (const id of ["narrow", "wide"]) {
+// Edit mode: also show a preview card next to the edit cards (same fake controller, so writes show up there).
+const withPreview = config.mode !== "preview";
+const PREVIEW_FRAMES: Record<string, { title: string; config: Partial<CardConfig> }> = {
+  preview: { title: "Preview (400 px)", config: { mode: "preview" } },
+  "preview-today": { title: "Preview today + tomorrow (400 px)", config: { mode: "preview", preview_days: "today_tomorrow" } },
+  "preview-today-only": { title: "Preview today (400 px)", config: { mode: "preview", preview_days: "today" } },
+};
+const configFor = (id: string): CardConfig => ({ ...config, ...PREVIEW_FRAMES[id]?.config });
+if (withPreview) {
+  // stacked in one column next to the edit cards
+  const column = document.createElement("div");
+  column.className = "preview-column";
+  for (const [id, { title }] of Object.entries(PREVIEW_FRAMES)) {
+    const frame = document.createElement("div");
+    frame.className = "frame preview";
+    frame.id = id;
+    frame.innerHTML = `<h1>${title}</h1>`;
+    column.append(frame);
+  }
+  document.body.append(column);
+}
+
+const frameIds = withPreview ? ["narrow", "wide", ...Object.keys(PREVIEW_FRAMES)] : ["narrow", "wide"];
+for (const id of frameIds) {
   const card = document.createElement("ebusd-time-program-card");
-  card.setConfig(config);
+  card.dataset.frame = id;
+  card.setConfig(configFor(id));
   card.hass = hassFor(ebusd.hass());
   cards.push(card);
   document.getElementById(id)!.append(card);
@@ -107,5 +152,5 @@ for (const id of ["narrow", "wide"]) {
 }
 
 mountScenarioBar(ebusd, resolveConfig(config), params.get("state"));
-// language / theme selectors: re-apply the config to both cards (resets their selection)
-mountSettingsBar(config, () => cards.forEach((card) => card.setConfig({ ...config })));
+// language / theme selectors: re-apply the config to all cards (resets their selection)
+mountSettingsBar(config, () => cards.forEach((card) => card.setConfig(configFor(card.dataset.frame!))));

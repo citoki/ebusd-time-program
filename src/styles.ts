@@ -251,10 +251,9 @@ export const cardStyles = css`
   .section {
     padding: 12px 16px;
   }
-  /* locked while writing; the areas are also inert */
+  /* locked while writing; the areas are also inert (the preview stays clear: it shows the days as they are written) */
   .body.busy .area-days,
-  .body.busy .area-slots,
-  .body.busy .area-preview {
+  .body.busy .area-slots {
     opacity: 0.45;
     pointer-events: none;
     user-select: none;
@@ -978,7 +977,12 @@ export const cardStyles = css`
   .seg.changed {
     background: color-mix(in srgb, var(--etp-heat) 55%, #ffd23f);
   }
-  /* temperature written inside long segments (preview mode) */
+  /* touching slots (another starts where one ends): a 1px line at the joint instead of a gap,
+     towards the text colour so it stands out on every theme (lighter on dark, darker on light) */
+  .seg.join-before {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--etp-text) 50%, transparent);
+  }
+  /* temperature written inside long segments (option temp_labels) */
   .week.labelled .track {
     height: 18px;
   }
@@ -1018,14 +1022,31 @@ export const cardStyles = css`
   .detail {
     margin: 10px 0 0;
     font-size: 0.85rem;
+    line-height: 1.3;
     color: var(--etp-text);
     min-height: 1.3em;
+  }
+  /* one slot per line next to the day; room for the longest day so hovering does not resize the card */
+  div.detail {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(var(--detail-lines, 1) * 1.3em);
+  }
+  .detail-slots {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail-slots li {
+    white-space: pre;
   }
   .detail.error {
     color: var(--etp-error);
   }
   .detail-day {
     display: inline-block;
+    flex: none;
     min-width: 2em;
     color: var(--etp-accent);
     font-weight: 600;

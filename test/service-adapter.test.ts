@@ -78,6 +78,7 @@ describe("reading", () => {
     const read = readFromResponse(week({ tuesday: [{ start: "03:00", end: "03:10" }] }, ["tuesday"]), z1);
     expect(read.status).toBe("loading");
     expect(read.days.tuesday).toBeNull();
+    expect(read.unreadable).toEqual([{ day: "tuesday" }]);
   });
 
   it("tells a missing integration or program apart from a temporary failure", () => {

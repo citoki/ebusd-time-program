@@ -73,6 +73,8 @@ export const ro: Strings = {
   offlineHelpService: (integration: string) => `Acest program nu a putut fi citit prin integrarea ${integration}. Verificați dacă este încărcată și conectată la ebusd.`,
   missingHelpService: (integration: string) => `Verificați dacă integrarea ${integration} este instalată (cu acțiunea read_time_program) și message_prefix al programului.`,
   missingZone: (name: string, id: string) => `Dacă acest sistem nu are ${name}, eliminați ${id} din programs.`,
+  unreadableSlots: (days: string, message: string) => `Mai multe intervale decât poate citi ebusd (${days}): nu există niciun senzor pentru ${message}. Adăugați mesajele de citire până la intervalul 11 în configurația ebusd. Dacă tocmai le-ați adăugat, așteptați până când ebusd le-a citit.`,
+  unreadableService: (days: string, integration: string) => `${integration} nu poate citi toate intervalele (${days}). Actualizați integrarea și definițiile ei de mesaje.`,
   startEmpty: "Începe gol",
   unsaved: "modificări nesalvate",
   addSlot: "Adaugă interval",

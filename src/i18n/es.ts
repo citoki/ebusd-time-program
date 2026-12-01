@@ -72,6 +72,8 @@ export const es: Strings = {
   offlineHelpService: (integration: string) => `No se pudo leer este programa a través de la integración ${integration}. Comprueba que esté cargada y conectada a ebusd.`,
   missingHelpService: (integration: string) => `Comprueba que la integración ${integration} esté instalada (con la acción read_time_program) y el message_prefix del programa.`,
   missingZone: (name: string, id: string) => `Si esta instalación no tiene ${name}, quita ${id} de programs.`,
+  unreadableSlots: (days: string, message: string) => `Más franjas de las que ebusd puede leer el ${days}: no hay ningún sensor para ${message}. Añade los mensajes de lectura hasta la franja 11 en la configuración de ebusd. Si acabas de añadirlos, espera a que ebusd los haya leído.`,
+  unreadableService: (days: string, integration: string) => `${integration} no puede leer todas las franjas del ${days}. Actualiza la integración y sus definiciones de mensajes.`,
   startEmpty: "Empezar vacío",
   unsaved: "cambios sin guardar",
   addSlot: "Añadir franja",

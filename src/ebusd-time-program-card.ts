@@ -30,6 +30,7 @@ import {
 } from "./model/week.js";
 import { version } from "../package.json";
 import previewImage from "../assets/card-preview.webp?inline";
+import { heldDays, programKey, stableRead } from "./held-days.js";
 import { cardStyles } from "./styles.js";
 import { restoreItems, retryItems, WriteJob, type JobKind, type JobSnapshot } from "./write-job.js";
 
@@ -129,6 +130,7 @@ export class EbusdTimeProgramCard extends LitElement {
   private _clock: ReturnType<typeof setInterval> | undefined;
   /** Service sources (`vaillant_ebus`, `arotherm_genia_ebusd`): unsubscribe from the shared program reads. */
   private _unsubscribe: (() => void) | undefined;
+  private _unsubscribeHeld: (() => void) | undefined;
   /** Rendered as a thumbnail in HA's "Add card" dialog: show a picture instead of live data. */
   private _inPicker = false;
 
@@ -164,6 +166,7 @@ export class EbusdTimeProgramCard extends LitElement {
     this._job = null;
     this._keptPrevious = null;
     this._fingerprint = "";
+    this._reads = []; // programs may differ: no "last value" from the old config
     this._loadService();
     this._refresh();
     this.dataset.theme = this._cfg.theme;
@@ -189,6 +192,7 @@ export class EbusdTimeProgramCard extends LitElement {
       this._loadService();
     }, 60_000);
     this._unsubscribe = serviceStore.subscribe(() => this._refresh());
+    this._unsubscribeHeld = heldDays.subscribe(() => this._refresh());
     this._loadService();
   }
 
@@ -199,6 +203,8 @@ export class EbusdTimeProgramCard extends LitElement {
     clearInterval(this._clock);
     this._unsubscribe?.();
     this._unsubscribe = undefined;
+    this._unsubscribeHeld?.();
+    this._unsubscribeHeld = undefined;
   }
 
   private get _busy(): boolean {
@@ -260,10 +266,17 @@ export class EbusdTimeProgramCard extends LitElement {
     const programs = service
       ? `service:${serviceStore.version}`
       : cfg.programs.map((p) => programFingerprint(hass, cfg, p.spec)).join("#");
-    const fp = programs + `#${entities.join("|")}#${setback.join("|")}`;
+    const fp = programs + `#${entities.join("|")}#${setback.join("|")}#held:${heldDays.version}`;
     if (fp === this._fingerprint) return;
     this._fingerprint = fp;
-    this._reads = cfg.programs.map((p) => (service ? serviceStore.get(cfg, p.spec) : readProgram(hass, cfg, p.spec)));
+    // days being written keep their old value until read back; briefly unreadable days their last one
+    this._reads = cfg.programs.map((p, i) =>
+      stableRead(
+        service ? serviceStore.get(cfg, p.spec) : readProgram(hass, cfg, p.spec),
+        heldDays.get(programKey(cfg, p.spec)),
+        this._reads[i]?.days,
+      ),
+    );
     this._setbackTargets = cfg.programs.map((p, i) => {
       const write = setbackWrite(cfg, p, entities[i]!);
       // without MQTT, only a number entity (e.g. the integration's own) can be written
@@ -466,6 +479,19 @@ export class EbusdTimeProgramCard extends LitElement {
     const service = isServiceSource(cfg.source);
     this._sheet = null;
     this._notice = null;
+    // all cards on the page keep showing these days as they are until each is written and read back
+    const key = programKey(cfg, spec);
+    const before = this._reads[program]?.days;
+    const hold = (snapshot: JobSnapshot) => {
+      const days: Partial<Record<Day, Slot[]>> = {};
+      if (snapshot.status === "running") {
+        for (const item of snapshot.items) {
+          const old = before?.[item.day];
+          if (old && (item.state === "queued" || item.state === "writing" || item.state === "verifying")) days[item.day] = old;
+        }
+      }
+      heldDays.set(Object.keys(days).length ? key : null, days);
+    };
     const runner = new WriteJob(
       { kind, program, items, previous },
       { cfg, spec, countMessage, verifyTimeoutMs: cfg.verifyTimeout * 1000 },
@@ -492,11 +518,16 @@ export class EbusdTimeProgramCard extends LitElement {
           }),
         now: () => Date.now(),
       },
-      (snapshot) => (this._job = snapshot),
+      (snapshot) => {
+        this._job = snapshot;
+        hold(snapshot);
+      },
     );
     this._runner = runner;
     this._job = runner.snapshot;
+    hold(runner.snapshot);
     const result = await runner.run().finally(() => {
+      heldDays.set(null);
       if (pageJobOwner === this) pageJobOwner = null;
     });
     this._runner = null;
@@ -604,13 +635,13 @@ export class EbusdTimeProgramCard extends LitElement {
       interactive: cfg.previewLabel,
       onDay: (d) => (this._detail = d),
       onHover: (d) => (this._hover = d),
-      heading: uniform === null ? name : `${name} · ${formatTemp(uniform)} °C`,
-      labels: spec.temp !== null && (cfg.tempLabels === "always" || (cfg.tempLabels === "auto" && uniform === null)),
+      heading: withTemp(name, uniform),
+      labels: tempLabels(cfg, spec, uniform),
       detailTemps: uniform === null,
       now: this._nowMarker(),
       detail: day,
       showDetail: cfg.previewLabel,
-      alert: read?.status === "offline" ? UI.status.offline : undefined,
+      alert: read?.status === "offline" ? UI.status.offline : unreadableHint(cfg, read, rows),
     });
   }
 
@@ -643,6 +674,11 @@ export class EbusdTimeProgramCard extends LitElement {
       for (const d of DAYS) previewDays[d] = previewDays[d]?.map((s) => ({ ...s, temp: shared })) ?? null;
     }
 
+    // days the configuration cannot read: explained in the slot list when selected, else below the chart
+    const hintInList = unreadableHint(cfg, this._reads[this._active], selected);
+    // one temperature on all drawn slots (draft included): in the heading instead of the bars
+    const uniform = uniformTemp(previewDays, spec);
+
     return html`<div class="body layout-${cfg.layout} ${busy ? "busy" : ""}">
         <div class="area-days" ?inert=${busy}>
           ${renderDayPicker({ selected, onToggle: this._onToggle, onPreset: this._onPreset })}
@@ -661,7 +697,9 @@ export class EbusdTimeProgramCard extends LitElement {
                     ? isServiceSource(cfg.source)
                       ? UI.offlineHelpService(serviceLabel(cfg))
                       : UI.offlineHelp
-                    : undefined,
+                    : hintInList,
+                // the hint explains itself; ebusd itself is fine
+                unavailableTitle: this._reads[this._active]?.status === "offline" ? undefined : null,
                 issues: ctx.issues,
                 changed: slots.map((s) => !ctx.base.slots.some((b) => sameSlot(s, b))),
                 addBlocked: addBlocked(slots, spec),
@@ -684,9 +722,12 @@ export class EbusdTimeProgramCard extends LitElement {
                 pending: dirty ? plan.write : [],
                 saved: ctx.days,
                 // with unsaved changes the chart shows the draft, i.e. a preview
-                heading: dirty ? UI.preview : UI.schedule,
+                heading: withTemp(dirty ? UI.preview : UI.schedule, uniform),
+                labels: tempLabels(cfg, spec, uniform),
                 onDay: this._onPreviewDay,
                 now: this._nowMarker(),
+                // unreadable days not explained in the slot list (not selected)
+                alert: hintInList ? undefined : unreadableHint(cfg, this._reads[this._active]),
               })}
             </div>`
           : nothing}
@@ -865,6 +906,30 @@ function infoText(spec: ProgramSpec, setback: number | null): string {
 
 function sheetPatch(sheet: SheetState): Partial<Slot> {
   return sheet.field === "temp" ? { temp: sheet.value } : { [sheet.field]: fromMinutes(sheet.value) };
+}
+
+/**
+ * Why days of a program can never load (more slots than the configuration can read, #18),
+ * or undefined. `among`: only when one of these days is affected; the text names all of them.
+ */
+function unreadableHint(cfg: ResolvedConfig, read: ProgramRead | undefined, among: readonly Day[] = DAYS): string | undefined {
+  const list = read?.unreadable ?? [];
+  if (!list.some((u) => among.includes(u.day))) return undefined;
+  const days = list.map((u) => UI.dayLong[u.day]).join(", ");
+  if (isServiceSource(cfg.source)) return UI.unreadableService(days, serviceLabel(cfg));
+  return UI.unreadableSlots(days, list[0]!.message ?? "");
+}
+
+/** Chart heading, with the one temperature all slots share (null: none or several). */
+const withTemp = (heading: string, uniform: number | null) =>
+  uniform === null ? heading : `${heading} · ${formatTemp(uniform)} °C`;
+
+/**
+ * Temperatures inside the bars (both modes): `always`, `never`, or `auto` = only when
+ * the slots use more than one temperature (one is shown in the heading instead).
+ */
+function tempLabels(cfg: ResolvedConfig, spec: ProgramSpec, uniform: number | null): boolean {
+  return spec.temp !== null && (cfg.tempLabels === "always" || (cfg.tempLabels === "auto" && uniform === null));
 }
 
 function addBlocked(slots: readonly Slot[], spec: ProgramSpec): string | null {

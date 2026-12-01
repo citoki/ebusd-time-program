@@ -42,6 +42,45 @@ describe("readProgram with ebusd sensor states", () => {
     expect(r.status).toBe("ok");
     expect(r.days).toEqual(SAMPLE_WEEKS[spec.id]);
   });
+  describe("more slots than the configuration can read (#18)", () => {
+    /** ebusd config with read messages `…0`–`…2` only, Monday with 7 slots on the controller. */
+    const threeMessages = (): Hass => {
+      const hass = live();
+      for (const id of Object.keys(hass.states)) {
+        if (/_z1timer_\w+?(?:[3-9]|1[01])_/.test(id)) delete hass.states[id];
+      }
+      hass.states["sensor.ebusd_ctlv2_z1timer_timeframes_slotcount"]!.state = "7";
+      return hass;
+    };
+    it("names the day and the first read message without a sensor", () => {
+      const r = readProgram(threeMessages(), cfg, z1);
+      expect(r.status).toBe("loading");
+      expect(r.days.monday).toBeNull();
+      expect(r.days.tuesday).toEqual(SAMPLE_WEEKS.z1!.tuesday);
+      expect(r.unreadable).toEqual([{ day: "monday", message: "Z1Timer_Monday3" }]);
+    });
+    it("not while the sensors exist but have no value yet", () => {
+      const hass = live();
+      hass.states["sensor.ebusd_ctlv2_z1timer_timeframes_slotcount"]!.state = "7";
+      hass.states["sensor.ebusd_ctlv2_z1timer_monday3_htm"]!.state = "unknown";
+      const r = readProgram(hass, cfg, z1);
+      expect(r.days.monday).toBeNull();
+      expect(r.unreadable).toBeUndefined();
+    });
+    it("reads up to 12 slots when the sensors exist", () => {
+      const hass = live();
+      hass.states["sensor.ebusd_ctlv2_z1timer_timeframes_slotcount"]!.state = "4";
+      hass.states["sensor.ebusd_ctlv2_z1timer_monday2_htm"]!.state = "22:00";
+      hass.states["sensor.ebusd_ctlv2_z1timer_monday2_htm_1"]!.state = "23:00";
+      hass.states["sensor.ebusd_ctlv2_z1timer_monday2_slottemp"]!.state = "19.0";
+      hass.states["sensor.ebusd_ctlv2_z1timer_monday3_htm"]!.state = "23:00";
+      hass.states["sensor.ebusd_ctlv2_z1timer_monday3_htm_1"]!.state = "24:00";
+      hass.states["sensor.ebusd_ctlv2_z1timer_monday3_slottemp"]!.state = "18.0";
+      const r = readProgram(hass, cfg, z1);
+      expect(r.days.monday).toHaveLength(4);
+      expect(r.unreadable).toBeUndefined();
+    });
+  });
   it("unused slots (00:00–00:00, temperature unknown) are not returned", () => {
     const hass = live();
     expect(hass.states["sensor.ebusd_ctlv2_hwctimer_monday1_htm"]?.state).toBe("00:00");
