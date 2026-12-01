@@ -80,9 +80,9 @@ Each program needs three kinds of messages in `15.ctlv2.csv`. `<P>` is the progr
 So per program: one count message, 21 read messages (7 days × 3 slots) and 7 write messages.
 
 Heating zones can have up to **12 slots** per day (hot water and circulation: 3). If you use more than 3 slots on a
-zone, add the read messages `<P>_<Day>3` … `<P>_<Day>11` (slot bytes `03` … `0b`) as far as you need them; a day
-with more slots than read messages stays at **Waiting for values from eBUSd**. The write message is the same for
-any number of slots.
+zone, add the read messages `<P>_<Day>3` … `<P>_<Day>11` (slot bytes `03` … `0b`) as far as you need them. A day
+with more slots than read messages cannot be shown or edited: the card marks it as unknown and names the first
+missing message, e.g. `Z1Timer_Monday3`. The write message is the same for any number of slots.
 
 ### Example: zone 1, Monday
 

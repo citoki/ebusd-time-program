@@ -26,6 +26,13 @@ describe("stableRead", () => {
     expect(r.status).toBe("ok");
   });
 
+  it("does not keep the last value of a day that can never be read (#18)", () => {
+    const last = read("ok").days;
+    const r = stableRead({ ...read("loading", { monday: null }), unreadable: [{ day: "monday", message: "Z1Timer_Monday3" }] }, {}, last);
+    expect(r.days.monday).toBeNull();
+    expect(r.status).toBe("loading");
+  });
+
   it("still loads when there is no earlier value", () => {
     const r = stableRead(read("loading", { tuesday: null }), {}, undefined);
     expect(r.days.tuesday).toBeNull();

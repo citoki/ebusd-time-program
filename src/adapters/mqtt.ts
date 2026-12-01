@@ -26,6 +26,18 @@ export interface ProgramRead {
   countMessage: string | null;
   /** Entity ids that do not exist in HA (only filled when status is `missing`). */
   missing: string[];
+  /**
+   * Days that can never be read as they are: the controller reports more slots than the
+   * configuration can read (MQTT: no sensor for slot `message`; service: `incomplete`).
+   * They stay null in `days`, so the card explains this instead of waiting forever.
+   */
+  unreadable?: UnreadableDay[];
+}
+
+export interface UnreadableDay {
+  day: Day;
+  /** First read message without a sensor in HA, e.g. `Z1Timer_Monday3` (MQTT only). */
+  message?: string;
 }
 
 /**
@@ -67,6 +79,7 @@ export function readProgram(hass: Hass, cfg: ResolvedConfig, spec: ProgramSpec):
 
   const state = (id: string) => hass.states[id]?.state;
   const days = { ...empty };
+  const unreadable: UnreadableDay[] = [];
   DAYS.forEach((day, i) => {
     const count = parseCount(state(entityId(cfg, `${spec.messagePrefix}_${countMessage}`, countField(i))), spec);
     const raw: RawSlot[] = [];
@@ -80,13 +93,26 @@ export function readProgram(hass: Hass, cfg: ResolvedConfig, spec: ProgramSpec):
       raw.push(slot);
     }
     days[day] = parseDay(count, raw, spec);
+    // a slot the count needs has no sensor at all (not just no value yet): the ebusd
+    // configuration has no read message for it, e.g. only `…0`–`…2` but 7 slots (#18)
+    if (days[day] === null && count !== null) {
+      for (let s = 0; s < count; s++) {
+        const msg = readMessage(spec, day, s);
+        if (!hass.states[entityId(cfg, msg, FIELD.start)]) {
+          unreadable.push({ day, message: msg });
+          break;
+        }
+      }
+    }
   });
 
   const complete = DAYS.every((d) => days[d] !== null);
   const offline = DAYS.every(
     (_, i) => state(entityId(cfg, `${spec.messagePrefix}_${countMessage}`, countField(i))) === "unavailable",
   );
-  return { status: complete ? "ok" : offline ? "offline" : "loading", days, countMessage, missing: [] };
+  const read: ProgramRead = { status: complete ? "ok" : offline ? "offline" : "loading", days, countMessage, missing: [] };
+  if (unreadable.length && !offline) read.unreadable = unreadable;
+  return read;
 }
 
 /**

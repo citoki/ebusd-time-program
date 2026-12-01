@@ -1,9 +1,9 @@
-import { programEntityIds } from "../src/adapters/mqtt.js";
+import { countField, programEntityIds } from "../src/adapters/mqtt.js";
 import { entityId, type ResolvedConfig } from "../src/config.js";
 import type { HassEntity } from "../src/hass.js";
 import { readMessage } from "../src/model/payload.js";
 import { PROGRAMS } from "../src/model/programs.js";
-import type { Day, ProgramSpec } from "../src/model/types.js";
+import { DAYS, type Day, type ProgramSpec } from "../src/model/types.js";
 import type { FakeEbusd } from "../test/fake-ebusd.js";
 import { sampleStates } from "../test/fixtures/hass-states.js";
 
@@ -113,6 +113,23 @@ export const SCENARIOS: Scenario[] = [
     run: (ebusd, cfg) => {
       allValues(ebusd);
       apply(ebusd, (s) => SPECS.forEach((spec) => setAll(s, cfg, spec, "unavailable")));
+    },
+  },
+  {
+    id: "noslotmsg",
+    label: "Z1 Mo 7 slots, 3 messages",
+    title: "Controller has 7 slots on Monday, the ebusd config only reads slots 0–2 (#18)",
+    run: (ebusd, cfg) => {
+      allValues(ebusd);
+      apply(ebusd, (s) => {
+        s[entityId(cfg, `${PROGRAMS.z1.messagePrefix}_Timeframes`, countField(0))]!.state = "7";
+        for (const day of DAYS) {
+          for (let slot = 3; slot < PROGRAMS.z1.maxSlots; slot++) {
+            const msg = readMessage(PROGRAMS.z1, day, slot);
+            for (const field of ["htm", "htm_1", "slottemp"]) delete s[entityId(cfg, msg, field)];
+          }
+        }
+      });
     },
   },
   {

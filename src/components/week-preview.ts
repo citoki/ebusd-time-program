@@ -71,14 +71,14 @@ export function renderWeekPreview(p: WeekPreviewProps): TemplateResult {
             @click=${interactive && p.detail !== undefined ? () => onDay(d) : nothing}
             @mouseenter=${hover ? () => hover(d) : nothing}
           >
-            ${isPending ? (p.saved?.[d] ?? []).map((s, _i, all) => renderSegment(s, spec, false, "saved", adjoins(s, all))) : nothing}
+            ${isPending ? (p.saved?.[d] ?? []).map((s, _i, all) => renderSegment(s, spec, false, "saved", joinsPrevious(s, all))) : nothing}
             ${(slots ?? []).map((s, _i, all) =>
               renderSegment(
                 s,
                 spec,
                 p.labels ?? false,
                 isPending && p.saved?.[d] && !p.saved[d]!.some((b) => sameSlot(s, b)) ? "changed" : "",
-                adjoins(s, all),
+                joinsPrevious(s, all),
               ),
             )}
             ${isToday ? html`<span class="now" style="left:${(p.now!.minutes / MINUTES_PER_DAY) * 100}%" title=${UI.now}></span>` : nothing}
@@ -103,21 +103,21 @@ export function renderWeekPreview(p: WeekPreviewProps): TemplateResult {
   </div>`;
 }
 
-/** Another slot starts exactly where `slot` ends (e.g. only the temperature changes). */
-const adjoins = (slot: Slot, all: readonly Slot[]) => all.some((o) => o !== slot && o.start === slot.end);
+/** Another slot ends exactly where `slot` starts (e.g. only the temperature changes). */
+const joinsPrevious = (slot: Slot, all: readonly Slot[]) => all.some((o) => o !== slot && o.end === slot.start);
 
 const sameSlot = (a: Slot, b: Slot) => a.start === b.start && a.end === b.end && a.temp === b.temp;
 
 /**
  * `kind`: "saved" = controller value under a draft (faded), "changed" = draft slot not saved yet.
- * `gapAfter`: the next slot starts right at this one's end; leave 1px so the boundary stays visible.
+ * `joined`: a slot ends where this one starts; the styles draw a line at the joint.
  */
 function renderSegment(
   slot: Slot,
   spec: ProgramSpec,
   labels: boolean,
   kind: "" | "saved" | "changed" = "",
-  gapAfter = false,
+  joined = false,
 ): TemplateResult {
   const start = toMinutes(slot.start) ?? 0;
   const end = toMinutes(slot.end) ?? start;
@@ -126,7 +126,7 @@ function renderSegment(
   const width = Math.max(((end - start) / MINUTES_PER_DAY) * 100, 0.8);
   const label = `${slot.start}–${slot.end}${slot.temp !== undefined && spec.temp ? ` · ${formatTemp(slot.temp)} °C` : ""}`;
   const text = labels && spec.temp && slot.temp !== undefined && end - start >= LABEL_MIN_MINUTES ? shortTemp(slot.temp) : "";
-  return html`<span class="seg ${spec.temp ? "heat" : ""} ${kind}" style="left:${left}%;width:${gapAfter ? `calc(${width}% - 1px)` : `${width}%`}" title=${label}
+  return html`<span class="seg ${spec.temp ? "heat" : ""} ${kind} ${joined ? "join-before" : ""}" style="left:${left}%;width:${width}%" title=${label}
     >${text}</span
   >`;
 }

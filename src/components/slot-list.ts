@@ -14,6 +14,8 @@ export interface SlotListProps {
   slots: readonly Slot[] | null;
   /** Shown instead of "Loading…" when the values cannot arrive (ebusd offline). */
   unavailable?: string | undefined;
+  /** Heading above `unavailable`: default "ebusd not available"; null = none (the text alone, as error). */
+  unavailableTitle?: string | null | undefined;
   /** validateDay() result for `slots` (indexes refer to `slots`). */
   issues: readonly Issue[];
   /** Per row: differs from what the controller has for the source day. */
@@ -65,8 +67,10 @@ export function renderSlotList(p: SlotListProps): TemplateResult {
       ${slots === null
         ? p.unavailable
           ? html`<div class="skeleton unavailable" role="alert">
-              <p class="error">${UI.status.offline}</p>
-              <p class="hint">${p.unavailable}</p>
+              ${p.unavailableTitle === null
+                ? html`<p class="error">${p.unavailable}</p>`
+                : html`<p class="error">${p.unavailableTitle ?? UI.status.offline}</p>
+                    <p class="hint">${p.unavailable}</p>`}
             </div>`
           : html`<div class="skeleton">${UI.loading}</div>`
         : html`<div role="list" aria-label=${name}>

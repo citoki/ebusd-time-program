@@ -41,15 +41,18 @@ export const heldDays = {
  * What a card shows for a program read:
  * - days held by a running write job: their value from before the job,
  * - days that are briefly unreadable (ebusd re-reading them): the last value shown,
- *   unless the whole program is offline.
+ *   unless the whole program is offline or the day can never be read (`unreadable`).
  */
 export function stableRead(read: ProgramRead, hold: Partial<Record<Day, Slot[]>>, last: ProgramRead["days"] | undefined): ProgramRead {
   if (read.status === "missing") return read;
   const days = { ...read.days };
+  const unreadable = new Set(read.unreadable?.map((u) => u.day));
   for (const d of DAYS) {
     const h = hold[d];
     if (h) days[d] = h;
-    else if (days[d] === null && read.status !== "offline") days[d] = last?.[d] ?? null;
+    // not for days that can never be read (#18): their last value is stale, and writing it
+    // would overwrite slots the card cannot see
+    else if (days[d] === null && read.status !== "offline" && !unreadable.has(d)) days[d] = last?.[d] ?? null;
   }
   const status = read.status === "loading" && DAYS.every((d) => days[d] !== null) ? "ok" : read.status;
   return { ...read, status, days };

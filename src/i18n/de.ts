@@ -71,6 +71,8 @@ export const de: Strings = {
   offlineHelpService: (integration: string) => `Dieses Programm konnte nicht über die Integration ${integration} gelesen werden. Prüfe, ob sie geladen und mit ebusd verbunden ist.`,
   missingHelpService: (integration: string) => `Prüfe, ob die Integration ${integration} (mit der Aktion read_time_program) installiert ist, und das message_prefix des Programms.`,
   missingZone: (name: string, id: string) => `Hat diese Anlage keine ${name}, entferne ${id} aus programs.`,
+  unreadableSlots: (days: string, message: string) => `Mehr Zeitfenster, als ebusd lesen kann, am ${days}: Es gibt keinen Sensor für ${message}. Ergänze die Lese-Nachrichten bis Slot 11 in der ebusd-Konfiguration. Wurden sie gerade ergänzt, warte, bis ebusd sie gelesen hat.`,
+  unreadableService: (days: string, integration: string) => `${integration} kann nicht alle Zeitfenster am ${days} lesen. Aktualisiere die Integration und ihre Nachrichtendefinitionen.`,
   startEmpty: "Leer beginnen",
   unsaved: "ungespeicherte Änderungen",
   addSlot: "Zeitfenster hinzufügen",

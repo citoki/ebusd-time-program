@@ -72,6 +72,8 @@ export const el: Strings = {
   offlineHelpService: (integration: string) => `Δεν ήταν δυνατή η ανάγνωση αυτού του προγράμματος μέσω της ενσωμάτωσης ${integration}. Ελέγξτε ότι είναι φορτωμένη και συνδεδεμένη στο ebusd.`,
   missingHelpService: (integration: string) => `Ελέγξτε ότι η ενσωμάτωση ${integration} είναι εγκατεστημένη (με την ενέργεια read_time_program) και το message_prefix του προγράμματος.`,
   missingZone: (name: string, id: string) => `Αν το σύστημα δεν έχει «${name}», αφαιρέστε το ${id} από το programs.`,
+  unreadableSlots: (days: string, message: string) => `Περισσότερα χρονικά διαστήματα από όσα μπορεί να διαβάσει το ebusd για ${days}: δεν υπάρχει αισθητήρας για ${message}. Προσθέστε τα μηνύματα ανάγνωσης έως το slot 11 στη διαμόρφωση του ebusd. Αν μόλις τα προσθέσατε, περιμένετε μέχρι να τα διαβάσει το ebusd.`,
+  unreadableService: (days: string, integration: string) => `Η ενσωμάτωση ${integration} δεν μπορεί να διαβάσει όλα τα χρονικά διαστήματα για ${days}. Ενημερώστε την ενσωμάτωση και τους ορισμούς μηνυμάτων της.`,
   startEmpty: "Έναρξη κενό",
   unsaved: "μη αποθηκευμένες αλλαγές",
   addSlot: "Προσθήκη διαστήματος",

@@ -72,6 +72,8 @@ export const sv: Strings = {
   offlineHelpService: (integration: string) => `Programmet kunde inte läsas via ${integration}-integrationen. Kontrollera att den är laddad och ansluten till ebusd.`,
   missingHelpService: (integration: string) => `Kontrollera att ${integration}-integrationen är installerad (med åtgärden read_time_program) och programmets message_prefix.`,
   missingZone: (name: string, id: string) => `Om anläggningen saknar ${name}, ta bort ${id} från programs.`,
+  unreadableSlots: (days: string, message: string) => `Fler perioder än ebusd kan läsa på ${days}: det finns ingen sensor för ${message}. Lägg till läsmeddelandena upp till period 11 i ebusd-konfigurationen. Om du nyss lade till dem, vänta tills ebusd har läst dem.`,
+  unreadableService: (days: string, integration: string) => `${integration} kan inte läsa alla perioder för ${days}. Uppdatera integrationen och dess meddelandedefinitioner.`,
   startEmpty: "Börja tomt",
   unsaved: "osparade ändringar",
   addSlot: "Lägg till period",

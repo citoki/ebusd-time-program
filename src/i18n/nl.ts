@@ -72,6 +72,8 @@ export const nl: Strings = {
   offlineHelpService: (integration: string) => `Dit programma kon niet via de ${integration}-integratie worden gelezen. Controleer of die geladen en met ebusd verbonden is.`,
   missingHelpService: (integration: string) => `Controleer of de ${integration}-integratie geïnstalleerd is (met de actie read_time_program) en de message_prefix van het programma.`,
   missingZone: (name: string, id: string) => `Heeft deze installatie geen ${name}, verwijder dan ${id} uit programs.`,
+  unreadableSlots: (days: string, message: string) => `Meer tijdvakken dan ebusd kan lezen op ${days}: er is geen sensor voor ${message}. Voeg de leesberichten tot en met slot 11 toe aan de ebusd-configuratie. Heb je ze net toegevoegd, wacht dan tot ebusd ze heeft gelezen.`,
+  unreadableService: (days: string, integration: string) => `${integration} kan niet alle tijdvakken van ${days} lezen. Werk de integratie en haar berichtdefinities bij.`,
   startEmpty: "Leeg beginnen",
   unsaved: "niet-opgeslagen wijzigingen",
   addSlot: "Tijdvak toevoegen",

@@ -80,6 +80,8 @@ export const pl: Strings = {
   offlineHelpService: (integration: string) => `Nie udało się odczytać tego programu przez integrację ${integration}. Sprawdź, czy jest załadowana i połączona z ebusd.`,
   missingHelpService: (integration: string) => `Sprawdź, czy integracja ${integration} jest zainstalowana (z akcją read_time_program) oraz message_prefix programu.`,
   missingZone: (name: string, id: string) => `Jeśli ta instalacja nie ma strefy „${name}”, usuń ${id} z programs.`,
+  unreadableSlots: (days: string, message: string) => `Więcej przedziałów, niż ebusd może odczytać (${days}): brak czujnika dla ${message}. Dodaj komunikaty odczytu do przedziału 11 w konfiguracji ebusd. Jeśli właśnie je dodano, poczekaj, aż ebusd je odczyta.`,
+  unreadableService: (days: string, integration: string) => `${integration} nie może odczytać wszystkich przedziałów (${days}). Zaktualizuj integrację i jej definicje komunikatów.`,
   startEmpty: "Zacznij od pustego",
   unsaved: "niezapisane zmiany",
   addSlot: "Dodaj przedział",

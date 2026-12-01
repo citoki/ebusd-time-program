@@ -80,6 +80,8 @@ export const uk: Strings = {
   offlineHelpService: (integration: string) => `Не вдалося прочитати цю програму через інтеграцію ${integration}. Перевірте, що її завантажено й підключено до ebusd.`,
   missingHelpService: (integration: string) => `Перевірте, що інтеграцію ${integration} встановлено (з дією read_time_program), і message_prefix програми.`,
   missingZone: (name: string, id: string) => `Якщо в цій системі немає «${name}», видаліть ${id} з programs.`,
+  unreadableSlots: (days: string, message: string) => `Більше інтервалів, ніж може прочитати ebusd (${days}): немає сенсора для ${message}. Додайте повідомлення читання до інтервалу 11 у конфігурацію ebusd. Якщо ви щойно їх додали, зачекайте, доки ebusd їх прочитає.`,
+  unreadableService: (days: string, integration: string) => `${integration} не може прочитати всі інтервали (${days}). Оновіть інтеграцію та її визначення повідомлень.`,
   startEmpty: "Почати з порожнього",
   unsaved: "незбережені зміни",
   addSlot: "Додати інтервал",

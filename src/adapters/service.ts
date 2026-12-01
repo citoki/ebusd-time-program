@@ -91,7 +91,10 @@ export function readFromResponse(response: ReadResponse, spec: ProgramSpec): Pro
     }),
   ) as Record<Day, Slot[] | null>;
   const complete = DAYS.every((d) => days[d] !== null);
-  return { status: complete ? "ok" : "loading", days, countMessage: null, missing: [] };
+  const read: ProgramRead = { status: complete ? "ok" : "loading", days, countMessage: null, missing: [] };
+  const unreadable = DAYS.filter((d) => incomplete.has(d)).map((day) => ({ day }));
+  if (unreadable.length) read.unreadable = unreadable;
+  return read;
 }
 
 /** Readable text of a rejected service call (HA rejects with `{ code, message }`, not an Error). */
@@ -220,7 +223,11 @@ export class ServiceStore {
     const read = entry?.read ?? loadingRead();
     const days = { ...read.days, [day]: slots };
     const status = DAYS.every((d) => days[d] !== null) ? "ok" : read.status;
-    this.entries.set(key, { read: { ...read, days, status }, at: entry?.at ?? null, pending: entry?.pending ?? null });
+    const next: ProgramRead = { ...read, days, status };
+    const unreadable = read.unreadable?.filter((u) => u.day !== day);
+    if (unreadable?.length) next.unreadable = unreadable;
+    else delete next.unreadable;
+    this.entries.set(key, { read: next, at: entry?.at ?? null, pending: entry?.pending ?? null });
     this.changed();
   }
 

@@ -977,7 +977,12 @@ export const cardStyles = css`
   .seg.changed {
     background: color-mix(in srgb, var(--etp-heat) 55%, #ffd23f);
   }
-  /* temperature written inside long segments (preview mode) */
+  /* touching slots (another starts where one ends): a 1px line at the joint instead of a gap,
+     towards the text colour so it stands out on every theme (lighter on dark, darker on light) */
+  .seg.join-before {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--etp-text) 50%, transparent);
+  }
+  /* temperature written inside long segments (option temp_labels) */
   .week.labelled .track {
     height: 18px;
   }

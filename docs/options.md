@@ -20,6 +20,7 @@ type: custom:ebusd-time-program-card
 | `mode` | `edit`, or `preview` for a read-only week chart, see [preview mode](usage.md#preview-mode) | `edit` |
 | `default_days` | Days selected when the card opens: `weekdays`, `weekend`, `all` or `today` | `weekdays` |
 | `show_preview` | Show the week preview in edit mode | `true` |
+| `temp_labels` | Temperature inside the bars of the week chart (edit and preview mode). `auto`: only when a program uses more than one temperature, otherwise it is shown once in the heading; `always`; `never` | `auto` |
 | `layout` | `auto`: two columns from a card width of 720 px; `wide` or `narrow` force one | `auto` |
 | `theme` | `vaillant`: the card's own dark design; `saunier-duval`: light design in Saunier Duval red; `saunier-duval-dark`: dark design in Saunier Duval red; `default`: your Home Assistant theme with its primary and accent colour | `vaillant` |
 | `accent` | Any CSS colour to replace the accent colour, e.g. `"#e07a1f"` | theme's |
@@ -30,7 +31,6 @@ type: custom:ebusd-time-program-card
 | Option | Description | Default |
 |---|---|---|
 | `stacked` | Show all programs below each other instead of tabs | `false` |
-| `temp_labels` | Temperature inside the bars. `auto`: only when a program uses more than one temperature, otherwise it is shown once in the heading; `always`; `never` | `auto` |
 | `preview_days` | Rows of the chart: `week`, `today`, or `today_tomorrow` (Sunday continues with Monday) | `week` |
 | `preview_label` | Write the slots of today (or the tapped day) below the chart. With `false` only the bars are shown (no day selection, rows do not react to tap or hover); hovering a bar still shows its times | `true` |
 
