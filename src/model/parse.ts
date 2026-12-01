@@ -1,4 +1,3 @@
-import { MAX_SLOTS } from "./programs.js";
 import { toMinutes } from "./time.js";
 import type { ProgramSpec, Slot } from "./types.js";
 
@@ -13,11 +12,11 @@ export interface RawSlot {
   temp?: string | undefined;
 }
 
-/** Parse a slot-count sensor state (`"2"`) into 0..MAX_SLOTS, or null if unusable. */
-export function parseCount(state: string | undefined): number | null {
+/** Parse a slot-count sensor state (`"2"`) into 0..spec.maxSlots, or null if unusable. */
+export function parseCount(state: string | undefined, spec: ProgramSpec): number | null {
   if (state === undefined) return null;
   const n = Number(state);
-  return Number.isInteger(n) && n >= 0 && n <= MAX_SLOTS ? n : null;
+  return Number.isInteger(n) && n >= 0 && n <= spec.maxSlots ? n : null;
 }
 
 /**

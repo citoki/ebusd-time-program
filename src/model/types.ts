@@ -38,6 +38,8 @@ export interface ProgramSpec {
   messagePrefix: string;
   /** null = slots carry no temperature (CC). */
   temp: TempRange | null;
+  /** Controller limit of slots per day: 12 for zones, 3 for HWC and CC. Fixed, not configurable. */
+  maxSlots: number;
   /** Below this a warning is shown (does not block). */
   lowTempWarning?: number;
   /** Temperature of a new slot when there is no previous slot to copy. */

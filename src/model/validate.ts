@@ -1,4 +1,3 @@
-import { MAX_SLOTS } from "./programs.js";
 import { isOnStep, roundToStep, toMinutes } from "./time.js";
 import type { Day, ProgramSpec, Slot } from "./types.js";
 import { perSlotTemp } from "./week.js";
@@ -41,8 +40,8 @@ export const hasErrors = (issues: readonly Issue[]): boolean =>
 export function validateDay(slots: readonly Slot[], spec: ProgramSpec): Issue[] {
   const issues: Issue[] = [];
 
-  if (slots.length > MAX_SLOTS) {
-    issues.push({ level: "error", code: "too_many_slots", params: { max: MAX_SLOTS } });
+  if (slots.length > spec.maxSlots) {
+    issues.push({ level: "error", code: "too_many_slots", params: { max: spec.maxSlots } });
   }
 
   const parsed: { idx: number; start: number; end: number; temp: number | undefined }[] = [];

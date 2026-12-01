@@ -2,7 +2,6 @@ import { COUNT_MESSAGE_CANDIDATES, entityId, type ResolvedConfig } from "../conf
 import type { Hass } from "../hass.js";
 import { parseCount, parseDay, type RawSlot } from "../model/parse.js";
 import { readMessage } from "../model/payload.js";
-import { MAX_SLOTS } from "../model/programs.js";
 import { DAYS, type Day, type ProgramSpec, type Slot } from "../model/types.js";
 
 /**
@@ -46,7 +45,7 @@ export function programEntityIds(cfg: ResolvedConfig, spec: ProgramSpec, countMe
   const ids: string[] = [];
   DAYS.forEach((day, i) => {
     ids.push(entityId(cfg, `${spec.messagePrefix}_${countMessage}`, countField(i)));
-    for (let s = 0; s < MAX_SLOTS; s++) {
+    for (let s = 0; s < spec.maxSlots; s++) {
       const msg = readMessage(spec, day, s);
       ids.push(entityId(cfg, msg, FIELD.start), entityId(cfg, msg, FIELD.end));
       if (spec.temp) ids.push(entityId(cfg, msg, FIELD.temp));
@@ -69,9 +68,9 @@ export function readProgram(hass: Hass, cfg: ResolvedConfig, spec: ProgramSpec):
   const state = (id: string) => hass.states[id]?.state;
   const days = { ...empty };
   DAYS.forEach((day, i) => {
-    const count = parseCount(state(entityId(cfg, `${spec.messagePrefix}_${countMessage}`, countField(i))));
+    const count = parseCount(state(entityId(cfg, `${spec.messagePrefix}_${countMessage}`, countField(i))), spec);
     const raw: RawSlot[] = [];
-    for (let s = 0; s < MAX_SLOTS; s++) {
+    for (let s = 0; s < spec.maxSlots; s++) {
       const msg = readMessage(spec, day, s);
       const slot: RawSlot = {
         start: state(entityId(cfg, msg, FIELD.start)),

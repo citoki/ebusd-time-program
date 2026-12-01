@@ -56,9 +56,22 @@ describe("validateDay – errors", () => {
     expect(issues[0]).toMatchObject({ code: "overlap", slot: 0, params: { other: 2 } });
     expect(issueMessage(issues[0]!)).toBe("Overlaps with slot 2 (06:30–11:30)");
   });
-  it("more than 3 slots", () => {
+  it("more than 3 slots for CC", () => {
     const slots = ["01", "03", "05", "07"].map((h) => ({ start: `${h}:00`, end: `${h}:30` }));
     expect(codes(validateDay(slots, cc))).toEqual(["too_many_slots"]);
+  });
+  it("more than 3 slots for HWC", () => {
+    const slots = ["01", "03", "05", "07"].map((h) => ({ start: `${h}:00`, end: `${h}:30`, temp: 50 }));
+    expect(validateDay(slots, hwc).filter((i) => i.code === "too_many_slots")).toEqual([
+      { level: "error", code: "too_many_slots", params: { max: 3 } },
+    ]);
+  });
+  it("up to 12 slots for zones, not more (issue #18)", () => {
+    const hours = Array.from({ length: 13 }, (_, i) => String(i + 1).padStart(2, "0"));
+    const slots = hours.map((h) => ({ start: `${h}:00`, end: `${h}:30`, temp: 20 }));
+    expect(codes(validateDay(slots.slice(0, 12), z1))).toEqual([]);
+    expect(codes(validateDay(slots, z1))).toEqual(["too_many_slots"]);
+    expect(validateDay(slots, z1)[0]).toMatchObject({ params: { max: 12 } });
   });
   it("missing temperature for Z1", () => {
     expect(codes(validateDay([{ start: "06:00", end: "07:00" }], z1))).toEqual(["temp_missing"]);

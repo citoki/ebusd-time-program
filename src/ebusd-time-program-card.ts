@@ -12,7 +12,6 @@ import { accentStyle, COUNT_MESSAGE_CANDIDATES, DEFAULTS, isServiceSource, resol
 import type { Hass } from "./hass.js";
 import { formatTemp, programName, setLanguage, UI } from "./i18n/index.js";
 import { clampTemp, defaultTemp, openTime, mergedSlot, mergeNeedsTemp, mergeSlots, removeSlot, sortSlots, suggestSlot, updateSlot } from "./model/edit.js";
-import { MAX_SLOTS } from "./model/programs.js";
 import { fromMinutes, toMinutes } from "./model/time.js";
 import { DAYS, type Day, type ProgramSpec, type Slot, type Week } from "./model/types.js";
 import { validateDay, validateSelection, type Issue } from "./model/validate.js";
@@ -869,7 +868,7 @@ function sheetPatch(sheet: SheetState): Partial<Slot> {
 }
 
 function addBlocked(slots: readonly Slot[], spec: ProgramSpec): string | null {
-  if (slots.length >= MAX_SLOTS) return UI.issues.too_many_slots({ max: MAX_SLOTS });
+  if (slots.length >= spec.maxSlots) return UI.issues.too_many_slots({ max: spec.maxSlots });
   return suggestSlot(slots, spec) ? null : UI.noGap;
 }
 
