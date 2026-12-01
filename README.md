@@ -14,7 +14,8 @@ A Home Assistant dashboard card to view and edit the weekly time programs of a V
 
 - **Heating zones 1–3, hot water and circulation**, each on its own tab
 - **Edit several days at once**: quick selection for Mo–Fr, Sa–Su or all days
-- **Up to 3 slots per day** in 10-minute steps, with a temperature per slot
+- **Up to 12 slots per day** for heating zones, 3 for hot water and circulation, in 10-minute steps, with a
+  temperature per slot
 - **Checks before writing**: overlaps, end before start, temperatures out of range
 - **Verified writes**: every day is read back from the controller; retry, continue or restore if one doesn't match
 - **Read-only preview mode** for a compact week overview, with a marker for the current time
@@ -35,7 +36,7 @@ The card needs a working ebusd setup first. Hardware and configuration all come 
   [ebusd wiki](https://github.com/john30/ebusd/wiki) for installation (also available as Home Assistant add-on)
 - the **message definitions** from [john30/ebusd-configuration](https://github.com/john30/ebusd-configuration)
   as a **local copy with additions**: upstream reads only the first time slot of each day and hot water without
-  temperature. The card needs all three slots, see
+  temperature. The card needs all slots of each day, see
   [ebusd configuration](https://citoki.github.io/ebusd-time-program/ebusd-config/)
 - **MQTT** in ebusd with Home Assistant discovery (`mqtt-hassio.cfg`), see the
   [MQTT integration wiki](https://github.com/john30/ebusd/wiki/MQTT-integration)

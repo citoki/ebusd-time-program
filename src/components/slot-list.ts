@@ -1,6 +1,5 @@
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { formatTemp, issueMessage, UI } from "../i18n/index.js";
-import { MAX_SLOTS } from "../model/programs.js";
 import type { ProgramSpec, Slot } from "../model/types.js";
 import type { Issue } from "../model/validate.js";
 import { tempBand } from "./colors.js";
@@ -170,7 +169,7 @@ function renderMerge(p: SlotListProps, i: number): TemplateResult {
 }
 
 function renderAdd(p: SlotListProps, count: number): TemplateResult {
-  const left = MAX_SLOTS - count;
+  const left = p.spec.maxSlots - count;
   return html`<div class="add-row">
     <button class="add" ?disabled=${p.addBlocked !== null} @click=${p.onAdd}>${icon(ICON_ADD)} ${UI.addSlot}</button>
     <span class="add-note">${p.addBlocked ?? UI.slotsLeft(left)}</span>

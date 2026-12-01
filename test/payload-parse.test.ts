@@ -97,10 +97,16 @@ describe("parseCount", () => {
     ["2", 2],
     ["0", 0],
     ["3", 3],
-  ])("%s", (s, n) => expect(parseCount(s)).toBe(n));
+  ])("%s", (s, n) => expect(parseCount(s, cc)).toBe(n));
   it.each([undefined, "unknown", "unavailable", "4", "-1", "1.5"])("rejects %j", (s) =>
-    expect(parseCount(s)).toBeNull(),
+    expect(parseCount(s, cc)).toBeNull(),
   );
+  it("zones accept up to 12 slots (issue #18)", () => {
+    expect(parseCount("5", z1)).toBe(5);
+    expect(parseCount("12", z1)).toBe(12);
+    expect(parseCount("13", z1)).toBeNull();
+    expect(parseCount("4", hwc)).toBeNull();
+  });
 });
 
 describe("parseDay – HA sensor states as read on 2026-11-04", () => {

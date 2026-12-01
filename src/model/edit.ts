@@ -1,4 +1,4 @@
-import { MAX_SLOTS, TIME_STEP } from "./programs.js";
+import { TIME_STEP } from "./programs.js";
 import { perSlotTemp } from "./week.js";
 import { fromMinutes, isOnGrid, MINUTES_PER_DAY, roundToStep, toMinutes } from "./time.js";
 import type { ProgramSpec, Slot, TempRange } from "./types.js";
@@ -133,10 +133,10 @@ const NEW_SLOT_GAP = 60;
 /**
  * Proposal for "Add time slot": one hour, one hour after the last slot; if
  * that doesn't fit, the first free gap of the day. The temperature is copied
- * from the last slot. Returns null when the day is full (3 slots or no gap).
+ * from the last slot. Returns null when the day is full (`spec.maxSlots` or no gap).
  */
 export function suggestSlot(slots: readonly Slot[], spec: ProgramSpec): Slot | null {
-  if (slots.length >= MAX_SLOTS) return null;
+  if (slots.length >= spec.maxSlots) return null;
   const ranges = sortSlots(slots)
     .map((s) => ({ start: toMinutes(s.start), end: toMinutes(s.end) }))
     .filter((r): r is { start: number; end: number } => r.start !== null && r.end !== null && r.end > r.start);
