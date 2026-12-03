@@ -81,7 +81,8 @@ Edit a dashboard, **Add card** and search for **ebusd**, or in YAML:
 type: custom:ebusd-time-program-card
 ```
 
-That is enough for a standard ebusd setup with zone 1, hot water and circulation.
+That is enough for a standard ebusd setup with zone 1, hot water and circulation. All options can be set in the
+visual editor of the card (**Edit card**); it only shows the options that apply to the chosen mode and data source.
 
 ### Options
 

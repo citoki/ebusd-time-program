@@ -3,6 +3,7 @@ import type { ProgramId, ProgramSpec } from "./model/types.js";
 import { PREVIEW_DAYS, type PreviewDays } from "./model/week.js";
 
 export type DefaultDays = "all" | "weekdays" | "weekend" | "today";
+export const DEFAULT_DAYS: readonly DefaultDays[] = ["weekdays", "weekend", "all", "today"];
 export type CardTheme = "vaillant" | "saunier-duval" | "saunier-duval-dark" | "default";
 export const THEMES: readonly CardTheme[] = ["vaillant", "saunier-duval", "saunier-duval-dark", "default"];
 /** Old theme names still accepted in existing configs. */
@@ -179,6 +180,20 @@ export function resolveConfig(config: CardConfig): ResolvedConfig {
   if (!PREVIEW_DAYS.includes(previewDays)) {
     throw new ConfigError(`Unknown preview_days "${String(previewDays)}" (supported: ${PREVIEW_DAYS.join(", ")})`);
   }
+  const defaultDays = config.default_days ?? "weekdays";
+  if (!DEFAULT_DAYS.includes(defaultDays)) {
+    throw new ConfigError(`Unknown default_days "${String(defaultDays)}" (supported: ${DEFAULT_DAYS.join(", ")})`);
+  }
+  const verifyTimeout = config.verify_timeout ?? 30;
+  if (typeof verifyTimeout !== "number" || !Number.isFinite(verifyTimeout) || verifyTimeout <= 0) {
+    throw new ConfigError("`verify_timeout` must be a number of seconds (more than 0)");
+  }
+  for (const key of ["show_preview", "stacked", "preview_label"] as const) {
+    const value = config[key];
+    if (value != null && typeof value !== "boolean") {
+      throw new ConfigError(`\`${key}\` must be true or false (got ${JSON.stringify(value)})`);
+    }
+  }
   const seen = new Set<ProgramId>();
   const programs = entries.map((entry): ResolvedProgram => {
     const p: ProgramConfig = typeof entry === "string" ? { id: entry } : entry;
@@ -209,7 +224,7 @@ export function resolveConfig(config: CardConfig): ResolvedConfig {
     entityTemplate: config.entity_template ?? DEFAULTS.entityTemplate,
     countMessage: config.count_message ?? null,
     programs,
-    defaultDays: config.default_days ?? "weekdays",
+    defaultDays,
     showPreview: config.show_preview ?? true,
     theme,
     layout,
@@ -219,7 +234,7 @@ export function resolveConfig(config: CardConfig): ResolvedConfig {
     previewDays,
     previewLabel: config.preview_label ?? true,
     accent: config.accent?.trim() || null,
-    verifyTimeout: config.verify_timeout ?? 30,
+    verifyTimeout,
   };
 }
 

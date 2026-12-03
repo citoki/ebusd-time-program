@@ -6,6 +6,8 @@ hide:
 # Options
 
 All options are optional. Without any, the card shows zone 1, hot water and circulation of a standard ebusd setup.
+All of them can also be set in the card's visual editor (**Edit card**), which hides the options that don't apply to
+the chosen mode or data source and leaves defaults out of the YAML.
 
 ```yaml
 type: custom:ebusd-time-program-card

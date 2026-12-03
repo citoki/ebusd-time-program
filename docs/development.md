@@ -21,6 +21,9 @@ The bars at the top switch:
 - **Language**, **card theme** (`vaillant` / `saunier-duval` / `saunier-duval-dark` / `default`) and a dark or light **HA theme**
 - **Sensor states**: normal, ebusd just started, ebusd offline, entities missing …
 
+The visual editor has its own page, http://localhost:5199/editor.html: the editor as in HA's "Edit card" dialog,
+the card it configures and the YAML it writes (`?lang=de` for the German editor, `?ha=light` for a light HA theme).
+
 More settings are URL parameters, listed at the top of `dev/main.ts`:
 
 | Parameter | Effect |

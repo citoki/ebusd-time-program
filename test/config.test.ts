@@ -155,4 +155,20 @@ describe("config", () => {
     expect(() => resolveConfig({ type: "x", ...(extra as object) })).toThrow(ConfigError);
     expect(() => resolveConfig({ type: "x", ...(extra as object) })).toThrow(msg);
   });
+
+  it("rejects an unknown default_days and a bad verify_timeout with a readable message", () => {
+    expect(() => resolveConfig({ type: "x", default_days: "tod" as never })).toThrow(
+      'Unknown default_days "tod" (supported: weekdays, weekend, all, today)',
+    );
+    expect(resolveConfig({ type: "x", default_days: "today" }).defaultDays).toBe("today");
+    expect(() => resolveConfig({ type: "x", verify_timeout: "3" as never })).toThrow(/verify_timeout/);
+    expect(() => resolveConfig({ type: "x", verify_timeout: 0 })).toThrow(/verify_timeout/);
+  });
+
+  it("rejects non-boolean switches", () => {
+    for (const key of ["show_preview", "stacked", "preview_label"]) {
+      expect(() => resolveConfig({ type: "x", [key]: "tru" } as never)).toThrow(`\`${key}\` must be true or false (got "tru")`);
+      expect(() => resolveConfig({ type: "x", [key]: false } as never)).not.toThrow();
+    }
+  });
 });

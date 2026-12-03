@@ -103,7 +103,9 @@ Or in YAML:
 type: custom:ebusd-time-program-card
 ```
 
-That is enough for a standard ebusd setup with zone 1, hot water and circulation. All settings are on the
+That is enough for a standard ebusd setup with zone 1, hot water and circulation. All options can also be set in the
+card's visual editor (**Edit card**): it shows only the options that apply to the chosen mode and data source, and
+writes only the ones that differ from the default. All settings are on the
 [options](options.md) page, ready-made configurations on [examples](examples.md).
 
 !!! info "Initial startup"
