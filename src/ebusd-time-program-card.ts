@@ -32,6 +32,7 @@ import { version } from "../package.json";
 import previewImage from "../assets/card-preview.webp?inline";
 import { heldDays, programKey, stableRead } from "./held-days.js";
 import { cardStyles } from "./styles.js";
+import { EDITOR_TAG } from "./editor/card-editor.js";
 import { restoreItems, retryItems, WriteJob, type JobKind, type JobSnapshot } from "./write-job.js";
 
 export const CARD_TAG = "ebusd-time-program-card";
@@ -225,6 +226,11 @@ export class EbusdTimeProgramCard extends LitElement {
 
   getGridOptions() {
     return { columns: 12, min_columns: 6, rows: "auto" };
+  }
+
+  /** Visual editor of HA's "Edit card" dialog. */
+  static getConfigElement(): HTMLElement {
+    return document.createElement(EDITOR_TAG);
   }
 
   /** Config of a newly added card: spells out the main options with their defaults. */
