@@ -2,6 +2,10 @@
 
 [![Validate](https://github.com/citoki/ebusd-time-program/actions/workflows/validate.yaml/badge.svg)](https://github.com/citoki/ebusd-time-program/actions/workflows/validate.yaml)
 [![Documentation](https://github.com/citoki/ebusd-time-program/actions/workflows/docs.yaml/badge.svg)](https://citoki.github.io/ebusd-time-program/)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Release](https://img.shields.io/github/v/release/citoki/ebusd-time-program)](https://github.com/citoki/ebusd-time-program/releases)
+[![Downloads](https://img.shields.io/github/downloads/citoki/ebusd-time-program/total)](https://github.com/citoki/ebusd-time-program/releases)
+[![License](https://img.shields.io/github/license/citoki/ebusd-time-program)](LICENSE)
 
 A Home Assistant dashboard card to view and edit the weekly time programs of a Vaillant controller
 (sensoCOMFORT VRC 720, ebusd circuit `ctlv2`) locally over [ebusd](https://github.com/john30/ebusd) and MQTT.
