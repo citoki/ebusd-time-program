@@ -128,6 +128,7 @@ export const el: Strings = {
   cancelling: "Διακοπή μετά από αυτή την ημέρα …",
   saved: (d: string, n: number) => `Αποθηκεύτηκε για ${d} (${days(n)}) – επιβεβαιώθηκε από τον ελεγκτή`,
   restored: "Το προηγούμενο πρόγραμμα επαναφέρθηκε",
+  coolingOffHint: "Είναι ενεργοποιημένη η ψύξη; Όσο είναι απενεργοποιημένη, ο ελεγκτής ενδέχεται να μην αποθηκεύει το πρόγραμμα ψύξης. Ενεργοποιήστε το «Circuit 1 Cooling Enabled» στην ενσωμάτωση aroTHERM & GeniaAir και δοκιμάστε ξανά.",
   failedAt: (day: string) => `Η εγγραφή σταμάτησε στην ημέρα ${day}`,
   cancelled: "Η εγγραφή ακυρώθηκε",
   cancelledHelp: (written: string) => (written ? `Ήδη γράφτηκαν: ${written}.` : "Δεν γράφτηκε καμία ημέρα."),

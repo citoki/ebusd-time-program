@@ -128,6 +128,7 @@ export const sv: Strings = {
   cancelling: "Stoppar efter denna dag …",
   saved: (d: string, n: number) => `Sparat för ${d} (${days(n)}) – bekräftat av regulatorn`,
   restored: "Föregående program återställt",
+  coolingOffHint: "Är kylan påslagen? Så länge den är avstängd kanske regulatorn inte sparar kylprogrammet. Slå på ”Circuit 1 Cooling Enabled” i integrationen aroTHERM & GeniaAir och försök igen.",
   failedAt: (day: string) => `Skrivningen stoppades vid ${day}`,
   cancelled: "Skrivning avbruten",
   cancelledHelp: (written: string) => (written ? `Redan skrivet: ${written}.` : "Ingen dag skrevs."),

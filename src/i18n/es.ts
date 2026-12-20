@@ -128,6 +128,7 @@ export const es: Strings = {
   cancelling: "Parando después de este día …",
   saved: (d: string, n: number) => `Guardado en ${d} (${days(n)}) – confirmado por el regulador`,
   restored: "Programa anterior restaurado",
+  coolingOffHint: "¿Está activada la refrigeración? Mientras está desactivada, el controlador puede no guardar el programa de refrigeración. Active «Refrigeración habilitada (Circuito 1)» en la integración aroTHERM & GeniaAir y vuelva a intentarlo.",
   failedAt: (day: string) => `Escritura detenida en ${day}`,
   cancelled: "Escritura cancelada",
   cancelledHelp: (written: string) => (written ? `Ya escrito: ${written}.` : "No se escribió ningún día."),

@@ -127,6 +127,7 @@ export const de: Strings = {
   cancelling: "Stoppt nach diesem Tag …",
   saved: (d: string, n: number) => `Gespeichert für ${d} (${days(n)}) – vom Regler bestätigt`,
   restored: "Vorheriges Programm wiederhergestellt",
+  coolingOffHint: "Ist die Kühlung eingeschaltet? Solange sie aus ist, übernimmt der Regler das Kühlprogramm eventuell nicht. Schalter „Heizkreis 1 Kühlung aktiviert“ der Integration aroTHERM & GeniaAir einschalten und erneut versuchen.",
   failedAt: (day: string) => `Schreiben bei ${day} abgebrochen`,
   cancelled: "Schreiben abgebrochen",
   cancelledHelp: (written: string) => (written ? `Bereits geschrieben: ${written}.` : "Es wurde kein Tag geschrieben."),

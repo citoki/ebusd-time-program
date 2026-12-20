@@ -137,6 +137,8 @@ export const en = {
   cancelling: "Stopping after this day …",
   saved: (days: string, n: number) => `Saved to ${days} (${n === 1 ? "1 day" : `${n} days`}) – confirmed by the controller`,
   restored: "Previous program restored",
+  /** After a failed write of the cooling program (#29): cooling may be switched off. */
+  coolingOffHint: "Is cooling switched on? While it is off, the controller may not store the cooling schedule. Switch on “Circuit 1 Cooling Enabled” in the aroTHERM & GeniaAir integration and retry.",
   failedAt: (day: string) => `Write stopped at ${day}`,
   cancelled: "Write cancelled",
   cancelledHelp: (written: string) => (written ? `Already written: ${written}.` : "No day was written."),

@@ -128,6 +128,7 @@ export const nl: Strings = {
   cancelling: "Stopt na deze dag …",
   saved: (d: string, n: number) => `Opgeslagen voor ${d} (${days(n)}) – bevestigd door de regelaar`,
   restored: "Vorig programma hersteld",
+  coolingOffHint: "Staat koeling aan? Zolang die uit staat, slaat de regelaar het koelprogramma mogelijk niet op. Zet „Circuit 1 Cooling Enabled” aan in de aroTHERM & GeniaAir-integratie en probeer opnieuw.",
   failedAt: (day: string) => `Schrijven gestopt bij ${day}`,
   cancelled: "Schrijven geannuleerd",
   cancelledHelp: (written: string) => (written ? `Al geschreven: ${written}.` : "Er is geen dag geschreven."),

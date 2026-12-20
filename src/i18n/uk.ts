@@ -136,6 +136,7 @@ export const uk: Strings = {
   cancelling: "Зупинка після цього дня …",
   saved: (d: string, n: number) => `Збережено: ${d} (${days(n)}) – підтверджено регулятором`,
   restored: "Попередню програму відновлено",
+  coolingOffHint: "Чи увімкнено охолодження? Поки воно вимкнене, контролер може не зберегти програму охолодження. Увімкніть «Circuit 1 Cooling Enabled» в інтеграції aroTHERM & GeniaAir і спробуйте ще раз.",
   failedAt: (day: string) => `Запис зупинено: ${day}`,
   cancelled: "Запис скасовано",
   cancelledHelp: (written: string) => (written ? `Уже записано: ${written}.` : "Жоден день не записано."),

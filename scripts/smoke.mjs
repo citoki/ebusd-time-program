@@ -160,6 +160,29 @@ await check("source arotherm_genia_ebusd: read and write circulation through Cir
   expectEqual(await text(card.locator(".field.time").nth(1)), "06:20", "end time after write");
 });
 
+await check("source arotherm_genia_ebusd: cooling write the controller ignores shows the cooling switch hint (#29)", "source=arotherm_genia_ebusd&programs=z1,cool,silent&tab=1&delay=0&ignore=CoolingTimer_Monday", async (card) => {
+  await card.locator(".slot-row").first().waitFor();
+  await card.locator(".field.pill").first().click(); // 24.0 °C
+  const sheet = card.locator("dialog[open]");
+  await sheet.locator(".round-btn").nth(1).click(); // +0.5 °C
+  await sheet.locator(".btn.primary").click(); // Done
+  await card.locator(".apply-bar .btn.primary").click(); // Apply to 5 days
+  await card.locator(".busy-panel.failed").waitFor({ timeout: 15_000 });
+  const hint = await text(card.locator(".busy-panel .busy-hint"));
+  if (!hint.includes("Circuit 1 Cooling Enabled")) throw new Error(`cooling hint missing: ${hint}`);
+});
+
+await check("source arotherm_genia_ebusd: a failed silent mode write has no cooling hint", "source=arotherm_genia_ebusd&programs=z1,cool,silent&tab=2&delay=0&ignore=SilentTimer_Monday", async (card) => {
+  await card.locator(".slot-row").first().waitFor();
+  await card.locator(".field.time").nth(1).click(); // end time of the first slot
+  const sheet = card.locator("dialog[open]");
+  await sheet.locator(".quick .btn").nth(0).click(); // -10 min
+  await sheet.locator(".btn.primary").click(); // Done
+  await card.locator(".apply-bar .btn.primary").click();
+  await card.locator(".busy-panel.failed").waitFor({ timeout: 15_000 });
+  expectEqual(await card.locator(".busy-panel .busy-hint").count(), 0, "hint on a silent mode failure");
+});
+
 await browser.close();
 await server.close();
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");

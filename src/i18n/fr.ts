@@ -128,6 +128,7 @@ export const fr: Strings = {
   cancelling: "Arrêt après ce jour …",
   saved: (d: string, n: number) => `Enregistré pour ${d} (${days(n)}) – confirmé par le régulateur`,
   restored: "Programme précédent restauré",
+  coolingOffHint: "Le rafraîchissement est-il activé ? Tant qu’il est désactivé, le régulateur peut ne pas enregistrer le programme de rafraîchissement. Activez « Rafraîchissement Circuit 1 activé » dans l’intégration aroTHERM & GeniaAir et réessayez.",
   failedAt: (day: string) => `Écriture interrompue au ${day}`,
   cancelled: "Écriture annulée",
   cancelledHelp: (written: string) => (written ? `Déjà écrit : ${written}.` : "Aucun jour n’a été écrit."),

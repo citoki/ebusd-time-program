@@ -136,6 +136,7 @@ export const pl: Strings = {
   cancelling: "Zatrzymanie po tym dniu …",
   saved: (d: string, n: number) => `Zapisano: ${d} (${days(n)}) – potwierdzone przez regulator`,
   restored: "Przywrócono poprzedni program",
+  coolingOffHint: "Czy chłodzenie jest włączone? Gdy jest wyłączone, regulator może nie zapisać programu chłodzenia. Włącz „Circuit 1 Cooling Enabled” w integracji aroTHERM & GeniaAir i spróbuj ponownie.",
   failedAt: (day: string) => `Zapis przerwany: ${day}`,
   cancelled: "Zapis anulowany",
   cancelledHelp: (written: string) => (written ? `Już zapisano: ${written}.` : "Nie zapisano żadnego dnia."),

@@ -129,6 +129,7 @@ export const ro: Strings = {
   cancelling: "Se oprește după această zi …",
   saved: (d: string, n: number) => `Salvat pentru ${d} (${days(n)}) – confirmat de regulator`,
   restored: "Programul anterior a fost restaurat",
+  coolingOffHint: "Este pornită răcirea? Cât timp este oprită, regulatorul poate să nu salveze programul de răcire. Porniți „Circuit 1 Cooling Enabled” în integrarea aroTHERM & GeniaAir și reîncercați.",
   failedAt: (day: string) => `Scrierea s-a oprit la ${day}`,
   cancelled: "Scriere anulată",
   cancelledHelp: (written: string) => (written ? `Deja scris: ${written}.` : "Nu a fost scrisă nicio zi."),

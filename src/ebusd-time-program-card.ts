@@ -745,6 +745,8 @@ export class EbusdTimeProgramCard extends LitElement {
                     programName: programName(program),
                     verifyTimeoutS: cfg.verifyTimeout,
                     serviceLabel: isServiceSource(cfg.source) ? serviceLabel(cfg) : undefined,
+                    // writes to the cooling program fail while cooling is switched off (#29)
+                    failHint: cfg.programs[this._job.program]?.spec.id === "cool" ? UI.coolingOffHint : undefined,
                     onCancel: this._onCancelJob,
                     onRetry: this._onRetry,
                     onRestore: this._onRestore,

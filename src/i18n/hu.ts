@@ -129,6 +129,7 @@ export const hu: Strings = {
   cancelling: "Leáll e nap után …",
   saved: (d: string, n: number) => `Mentve: ${d} (${days(n)}) – a szabályozó megerősítette`,
   restored: "Az előző program visszaállítva",
+  coolingOffHint: "Be van kapcsolva a hűtés? Amíg ki van kapcsolva, a szabályozó lehet, hogy nem menti a hűtési programot. Kapcsolja be a(z) „Circuit 1 Cooling Enabled” kapcsolót az aroTHERM & GeniaAir integrációban, majd próbálja újra.",
   failedAt: (day: string) => `Az írás leállt: ${day}`,
   cancelled: "Írás megszakítva",
   cancelledHelp: (written: string) => (written ? `Már beírva: ${written}.` : "Egy nap sem lett beírva."),

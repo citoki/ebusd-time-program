@@ -128,6 +128,7 @@ export const it: Strings = {
   cancelling: "Interruzione dopo questo giorno …",
   saved: (d: string, n: number) => `Salvato per ${d} (${days(n)}) – confermato dalla centralina`,
   restored: "Programma precedente ripristinato",
+  coolingOffHint: "Il raffrescamento è attivo? Finché è spento, il regolatore potrebbe non salvare il programma di raffrescamento. Attivare «Raffrescamento Circuito 1 abilitato» nell’integrazione aroTHERM & GeniaAir e riprovare.",
   failedAt: (day: string) => `Scrittura interrotta a ${day}`,
   cancelled: "Scrittura annullata",
   cancelledHelp: (written: string) => (written ? `Già scritto: ${written}.` : "Nessun giorno è stato scritto."),
