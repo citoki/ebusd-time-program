@@ -7,8 +7,8 @@ import "../src/ebusd-time-program-card.js";
 import { resolveConfig, type CardConfig } from "../src/config.js";
 import type { Hass } from "../src/hass.js";
 import { FakeEbusd } from "../test/fake-ebusd.js";
-import { SAMPLE_WEEKS, sampleStates } from "../test/fixtures/hass-states.js";
-import { applyHaTheme } from "./settings-bar.js";
+import { SAMPLE_COOL, SAMPLE_SILENT, SAMPLE_WEEKS, sampleStates } from "../test/fixtures/hass-states.js";
+import { applyHaTheme, pageLink } from "./settings-bar.js";
 
 const params = new URLSearchParams(location.search);
 applyHaTheme(params.get("ha"));
@@ -41,7 +41,9 @@ document.body.innerHTML = `
     .head { font-size: 12px; color: var(--secondary-text-color); display: flex; gap: 12px; align-items: center; }
     pre { margin: 0; background: var(--card-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px; font-size: 12.5px; width: 400px; white-space: pre-wrap; }
     .err { color: #ff8b86; }
+    nav { margin-bottom: 16px; }
   </style>
+  <nav></nav>
   <main>
     <div class="editor"></div>
     <div class="out">
@@ -52,7 +54,7 @@ document.body.innerHTML = `
     </div>
   </main>`;
 
-const ebusd = new FakeEbusd(resolveConfig({ type: "custom:ebusd-time-program-card" }), sampleStates(SAMPLE_WEEKS), { delay: 150 });
+const ebusd = new FakeEbusd(resolveConfig({ type: "custom:ebusd-time-program-card" }), sampleStates({ ...SAMPLE_WEEKS, cool: SAMPLE_COOL, silent: SAMPLE_SILENT }), { delay: 150 });
 const hass = (): Hass => ({ ...ebusd.hass(), language });
 const card = document.createElement("ebusd-time-program-card");
 const editor = (customElements.get("ebusd-time-program-card")! as unknown as { getConfigElement(): HTMLElement & { setConfig(c: CardConfig): void; hass?: Hass } }).getConfigElement();
@@ -73,6 +75,7 @@ const apply = (c: CardConfig) => {
 };
 editor.addEventListener("config-changed", (e) => apply((e as CustomEvent<{ config: CardConfig }>).detail.config));
 apply(config);
+document.querySelector("nav")!.append(pageLink("← Card page", "./"));
 document.querySelector(".editor")!.append(editor);
 document.getElementById("frame")!.append(card);
 document.getElementById("wide")!.addEventListener("change", (e) => {

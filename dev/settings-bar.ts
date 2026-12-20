@@ -114,7 +114,31 @@ export function mountSettingsBar(config: CardConfig, reconfigure: () => void): v
     bar.append(label);
   }
   bar.append(sourceAndPrograms(config, reconfigure));
+  const link = pageLink("Visual editor →", "editor.html");
+  link.style.marginLeft = "auto";
+  bar.append(link);
   document.body.prepend(bar);
+}
+
+/** Link (styled as a button) to the other dev page, keeping the language and HA theme. */
+export function pageLink(text: string, path: string): HTMLAnchorElement {
+  const a = document.createElement("a");
+  a.className = "page-link";
+  a.textContent = text;
+  const update = () => {
+    const current = new URLSearchParams(location.search);
+    const keep = new URLSearchParams();
+    for (const key of ["lang", "ha"]) {
+      const value = current.get(key);
+      if (value) keep.set(key, value);
+    }
+    a.href = keep.size ? `${path}?${keep}` : path;
+  };
+  update();
+  // the selectors change the URL with replaceState: read it again when the link is used
+  a.addEventListener("pointerdown", update);
+  a.addEventListener("focus", update);
+  return a;
 }
 
 /** Sets a URL parameter, or removes it when it has the default value. */
