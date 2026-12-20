@@ -49,7 +49,7 @@ By default the card reads ebusd's MQTT sensors and writes with `mqtt.publish`. A
 integration that provides `read_time_program` and `write_time_program` actions:
 
 - **`vaillant_ebus`** — [Vaillant eBUS](https://github.com/MarkBovee/vaillant-ebus) (talks to ebusd over TCP without MQTT)
-- **`arotherm_genia_ebusd`** — [aroTHERM & GeniaAir (eBUS)](https://github.com/R91g/arotherm-genia-ebusd) (maps `z1` → `Z1Timer`, `hwc` → `HwcTimer`, `cc` → `CirculationTimer`)
+- **`arotherm_genia_ebusd`** — [aroTHERM & GeniaAir (eBUS)](https://github.com/R91g/arotherm-genia-ebusd) (maps `z1` → `Z1Timer`, `hwc` → `HwcTimer`, `cc` → `CirculationTimer`, and the arotherm-only `cool` → `CoolingTimer`, `silent` → `SilentTimer`)
 
 | Option | Description | Default |
 |---|---|---|
@@ -93,6 +93,8 @@ See [ebusd & entities](ebusd.md#different-names) for how entity ids and topics a
 | `z3` | Zone 3 | 5–30 °C |
 | `hwc` | Hot water | 35–70 °C |
 | `cc` | Circulation | – |
+| `cool` | Cooling (only with `source: arotherm_genia_ebusd`) | 15–30 °C |
+| `silent` | Silent mode (only with `source: arotherm_genia_ebusd`) | – |
 
 An entry is either the id or an object with these keys:
 

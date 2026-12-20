@@ -118,6 +118,8 @@ More options (entity and topic templates, verify timeout, set-back temperature) 
 | `z1`, `z2`, `z3` | Heating zones 1–3 | 5–30 °C |
 | `hwc` | Hot water | 35–70 °C |
 | `cc` | Circulation | – |
+| `cool` | Cooling (only with `source: arotherm_genia_ebusd`) | 15–30 °C |
+| `silent` | Silent mode (only with `source: arotherm_genia_ebusd`) | – |
 
 An entry can also be an object with its own name:
 

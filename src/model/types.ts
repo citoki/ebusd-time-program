@@ -24,7 +24,7 @@ export interface Slot {
 
 export type Week = Record<Day, Slot[]>;
 
-export type ProgramId = "z1" | "z2" | "z3" | "hwc" | "cc";
+export type ProgramId = "z1" | "z2" | "z3" | "hwc" | "cc" | "cool" | "silent";
 
 export interface TempRange {
   min: number;
@@ -36,9 +36,9 @@ export interface ProgramSpec {
   id: ProgramId;
   /** ebusd message prefix, e.g. `Z1Timer` -> `Z1Timer_Monday`. */
   messagePrefix: string;
-  /** null = slots carry no temperature (CC). */
+  /** null = slots carry no temperature (CC, silent mode). */
   temp: TempRange | null;
-  /** Controller limit of slots per day: 12 for zones, 3 for HWC and CC. Fixed, not configurable. */
+  /** Controller limit of slots per day: 12 for zones, cooling and silent mode, 3 for HWC and CC. Fixed, not configurable. */
   maxSlots: number;
   /** Below this a warning is shown (does not block). */
   lowTempWarning?: number;

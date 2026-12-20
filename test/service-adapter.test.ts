@@ -16,7 +16,7 @@ import { PROGRAMS } from "../src/model/programs.js";
 import { DAYS } from "../src/model/types.js";
 import { WriteJob, type JobDeps } from "../src/write-job.js";
 import { FakeEbusd } from "./fake-ebusd.js";
-import { sampleStates } from "./fixtures/hass-states.js";
+import { SAMPLE_COOL, SAMPLE_SILENT, SAMPLE_WEEKS, sampleStates } from "./fixtures/hass-states.js";
 
 const cfg = resolveConfig({ type: "x", source: "vaillant_ebus" });
 const z1 = PROGRAMS.z1;
@@ -260,4 +260,28 @@ describe("writing through the action", () => {
     expect(callService.mock.calls[0]![0]).toBe("vaillant_ebus");
     expect(callService.mock.calls[1]![0]).toBe("arotherm_genia_ebusd");
   });
+
+  it("arotherm_genia_ebusd: reads and writes cooling with and silent mode without temperature (issue #29)", async () => {
+    const agCfg = resolveConfig({ type: "x", source: "arotherm_genia_ebusd", programs: ["cool", "silent"] });
+    const [cool, silent] = agCfg.programs.map((p) => p.spec) as [typeof z1, typeof z1];
+    const ebusd = new FakeEbusd(agCfg, sampleStates({ ...SAMPLE_WEEKS, cool: SAMPLE_COOL, silent: SAMPLE_SILENT }));
+
+    const coolRead = await readProgramService(ebusd.hass(), agCfg, cool);
+    expect(coolRead.status).toBe("ok");
+    expect(coolRead.days.monday).toEqual(SAMPLE_COOL.monday);
+    expect(ebusd.serviceLog.at(-1)!.data).toEqual({ program: "CoolingTimer" });
+    const storedCool = await writeDayService(ebusd.hass(), agCfg, cool, "monday", [{ start: "13:00", end: "17:00", temp: 23.5 }]);
+    expect(storedCool).toEqual([{ start: "13:00", end: "17:00", temp: 23.5 }]);
+    expect(ebusd.serviceLog.at(-1)!.data).toEqual({
+      program: "CoolingTimer",
+      days: ["monday"],
+      slots: [{ start: "13:00", end: "17:00", temperature: 23.5 }],
+    });
+
+    const silentRead = await readProgramService(ebusd.hass(), agCfg, silent);
+    expect(silentRead.days.saturday).toEqual(SAMPLE_SILENT.saturday);
+    await writeDayService(ebusd.hass(), agCfg, silent, "tuesday", [{ start: "22:00", end: "24:00" }]);
+    expect(ebusd.serviceLog.at(-1)!.data).toEqual({ program: "SilentTimer", days: ["tuesday"], slots: [{ start: "22:00", end: "24:00" }] });
+  });
 });
+

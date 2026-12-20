@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 franja" : `${n} franjas`);
 
 export const es: Strings = {
   defaultTitle: "Programa semanal",
-  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Agua caliente", cc: "Recirculación" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "REC" },
+  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Agua caliente", cc: "Recirculación", cool: "Refrigeración", silent: "Modo silencioso" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "REC", cool: "REF", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Hora no válida «${p.value}»`,
     start_24: () => "24:00 solo se permite como hora de fin",
@@ -59,6 +59,8 @@ export const es: Strings = {
         : `Fuera de estas franjas la zona solo calienta a su temperatura reducida de ${formatTemp(setback)} °C.`,
     hwc: () => "Fuera de estas franjas no se recalienta el agua caliente.",
     cc: () => "Fuera de estas franjas la bomba de recirculación está apagada.",
+    cool: () => "Fuera de estas franjas la refrigeración está apagada.",
+    silent: () => "Fuera de estas franjas el modo silencioso no está activo.",
   },
   status: {
     ok: "Conectado – valores de ebusd",

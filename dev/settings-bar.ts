@@ -1,7 +1,10 @@
-import type { CardConfig } from "../src/config.js";
+import { DEFAULTS, SOURCES, type CardConfig } from "../src/config.js";
+import { PROGRAM_IDS } from "../src/editor/editor-config.js";
 import { LANGUAGES } from "../src/i18n/index.js";
+import { programAvailable } from "../src/model/programs.js";
+import type { ProgramId } from "../src/model/types.js";
 
-/** Dev page only: switch language, card theme and the faked HA theme without editing the URL. */
+/** Dev page only: switch language, card theme, the faked HA theme, source and programs without editing the URL. */
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English",
@@ -110,5 +113,79 @@ export function mountSettingsBar(config: CardConfig, reconfigure: () => void): v
     label.append(select);
     bar.append(label);
   }
+  bar.append(sourceAndPrograms(config, reconfigure));
   document.body.prepend(bar);
+}
+
+/** Sets a URL parameter, or removes it when it has the default value. */
+function setParam(param: string, value: string, fallback: string): void {
+  const url = new URL(location.href);
+  if (value === fallback) url.searchParams.delete(param);
+  else url.searchParams.set(param, value);
+  history.replaceState(null, "", url);
+}
+
+/**
+ * Source select and one checkbox per program (in PROGRAM_IDS order, the tab order).
+ * Programs the source doesn't offer (cool/silent without arotherm) are unchecked and disabled,
+ * as the card would reject the config. At least one program stays checked.
+ */
+function sourceAndPrograms(config: CardConfig, reconfigure: () => void): HTMLElement {
+  const wrap = document.createElement("span");
+  wrap.className = "source-programs";
+
+  const label = document.createElement("label");
+  label.textContent = "Source: ";
+  const select = document.createElement("select");
+  for (const s of SOURCES) select.add(new Option(s, s));
+  select.value = config.source ?? "mqtt";
+  label.append(select);
+
+  const group = document.createElement("span");
+  group.className = "programs";
+  group.append("Programs: ");
+  const initial = (config.programs ?? DEFAULTS.programs).map((p) => (typeof p === "string" ? p : p.id));
+  const boxes = PROGRAM_IDS.map((id) => {
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = id;
+    box.checked = initial.includes(id);
+    const l = document.createElement("label");
+    l.append(box, ` ${id}`);
+    group.append(l);
+    return box;
+  });
+
+  const checked = () => boxes.filter((b) => b.checked).map((b) => b.value as ProgramId);
+  const sync = () => {
+    const source = select.value;
+    for (const b of boxes) {
+      const ok = programAvailable(source, b.value as ProgramId);
+      b.disabled = !ok;
+      if (!ok) b.checked = false;
+    }
+    if (!checked().length) boxes.find((b) => !b.disabled)!.checked = true;
+    const programs = checked();
+    const isDefault = programs.join(",") === DEFAULTS.programs.join(",");
+    config.source = source as NonNullable<CardConfig["source"]>;
+    if (isDefault) delete config.programs;
+    else config.programs = programs;
+    setParam("source", source, "mqtt");
+    setParam("programs", programs.join(","), DEFAULTS.programs.join(","));
+  };
+  // checkboxes of unavailable programs disabled from the start (without touching the URL's order)
+  for (const b of boxes) b.disabled = !programAvailable(select.value, b.value as ProgramId);
+
+  select.addEventListener("change", () => {
+    sync();
+    reconfigure();
+  });
+  for (const b of boxes) {
+    b.addEventListener("change", () => {
+      sync();
+      reconfigure();
+    });
+  }
+  wrap.append(label, group);
+  return wrap;
 }

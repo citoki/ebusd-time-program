@@ -1,4 +1,4 @@
-import { PROGRAMS } from "./model/programs.js";
+import { programAvailable, PROGRAMS } from "./model/programs.js";
 import type { ProgramId, ProgramSpec } from "./model/types.js";
 import { PREVIEW_DAYS, type PreviewDays } from "./model/week.js";
 
@@ -200,6 +200,9 @@ export function resolveConfig(config: CardConfig): ResolvedConfig {
     const base = PROGRAMS[p.id];
     if (!base) {
       throw new ConfigError(`Unknown program "${p.id}" (supported: ${Object.keys(PROGRAMS).join(", ")})`);
+    }
+    if (!programAvailable(source, p.id)) {
+      throw new ConfigError(`Program "${p.id}" is only available with source: arotherm_genia_ebusd`);
     }
     if (seen.has(p.id)) throw new ConfigError(`Program "${p.id}" is listed twice`);
     seen.add(p.id);

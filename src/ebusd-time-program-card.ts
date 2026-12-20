@@ -907,6 +907,8 @@ const sameExact = (a: readonly Slot[], b: readonly Slot[]) =>
 function infoText(spec: ProgramSpec, setback: number | null): string {
   if (spec.setbackMessages) return UI.hint.zone(setback);
   if (spec.id === "hwc") return UI.hint.hwc();
+  if (spec.id === "cool") return UI.hint.cool();
+  if (spec.id === "silent") return UI.hint.silent();
   return UI.hint.cc();
 }
 

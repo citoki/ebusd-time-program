@@ -10,8 +10,8 @@ const slots = (n: number) => `${n} idősáv`;
 
 export const hu: Strings = {
   defaultTitle: "Heti program",
-  programNames: { z1: "1. zóna", z2: "2. zóna", z3: "3. zóna", hwc: "Melegvíz", cc: "Cirkuláció" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HMV", cc: "CIRK" },
+  programNames: { z1: "1. zóna", z2: "2. zóna", z3: "3. zóna", hwc: "Melegvíz", cc: "Cirkuláció", cool: "Hűtés", silent: "Csendes üzem" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HMV", cc: "CIRK", cool: "HŰT", silent: "CSEND" },
   issues: {
     invalid_time: (p) => `Érvénytelen időpont: „${p.value}”`,
     start_24: () => "A 24:00 csak befejezésként engedélyezett",
@@ -60,6 +60,8 @@ export const hu: Strings = {
         : `Ezeken az idősávokon kívül a zóna csak a(z) ${formatTemp(setback)} °C csökkentett hőmérsékletre fűt.`,
     hwc: () => "Ezeken az idősávokon kívül a melegvíz nem melegszik újra.",
     cc: () => "Ezeken az idősávokon kívül a cirkulációs szivattyú ki van kapcsolva.",
+    cool: () => "Ezeken az idősávokon kívül a hűtés ki van kapcsolva.",
+    silent: () => "Ezeken az idősávokon kívül a csendes üzem nem aktív.",
   },
   status: {
     ok: "Csatlakoztatva – értékek az ebusd-ből",

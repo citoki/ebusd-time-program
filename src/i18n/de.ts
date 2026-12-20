@@ -8,8 +8,8 @@ const days = (n: number) => (n === 1 ? "1 Tag" : `${n} Tage`);
 
 export const de: Strings = {
   defaultTitle: "Wochenprogramm",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warmwasser", cc: "Zirkulation" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "ZIRK" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warmwasser", cc: "Zirkulation", cool: "Kühlung", silent: "Flüsterbetrieb" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "ZIRK", cool: "KÜHL", silent: "FLÜS" },
   issues: {
     invalid_time: (p) => `Ungültige Uhrzeit „${p.value}“`,
     start_24: () => "24:00 ist nur als Ende erlaubt",
@@ -58,6 +58,8 @@ export const de: Strings = {
         : `Außerhalb dieser Zeitfenster heizt die Zone nur auf ihre Absenktemperatur von ${formatTemp(setback)} °C.`,
     hwc: () => "Außerhalb dieser Zeitfenster wird kein Warmwasser nachgeheizt.",
     cc: () => "Außerhalb dieser Zeitfenster ist die Zirkulationspumpe aus.",
+    cool: () => "Außerhalb dieser Zeitfenster ist die Kühlung aus.",
+    silent: () => "Außerhalb dieser Zeitfenster ist der Flüsterbetrieb nicht aktiv.",
   },
   status: {
     ok: "Verbunden – Werte von ebusd",

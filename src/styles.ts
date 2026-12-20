@@ -29,6 +29,9 @@ export const cardStyles = css`
     --etp-on-accent: #fff;
     --etp-heat: #c8512a;
     --etp-heat-text: #e6e6e6;
+    /* cooling times (issue #29) */
+    --etp-cool: #3a7fc8;
+    --etp-cool-text: #fff;
     --etp-surface: #1c1c1e;
     --etp-surface-2: #2a2a2d;
     --etp-text: #f2f2f2;
@@ -49,6 +52,8 @@ export const cardStyles = css`
     --etp-on-accent: #fff;
     --etp-heat: #cc0033;
     --etp-heat-text: #fff;
+    --etp-cool: #2f6fb5;
+    --etp-cool-text: #fff;
     --etp-surface: #fff;
     --etp-surface-2: #efeff4;
     --etp-text: #000;
@@ -95,6 +100,8 @@ export const cardStyles = css`
        user picks an accent colour (white or #212121 by contrast); for the default
        orange accent HA's own rule gives #212121, so that is the fallback. */
     --etp-heat-text: var(--text-accent-color, #212121);
+    --etp-cool: var(--blue-color, #2196f3);
+    --etp-cool-text: #fff;
     --etp-surface: var(--ha-card-background, var(--card-background-color, #fff));
     --etp-surface-2: var(--secondary-background-color, #e5e5e5);
     --etp-text: var(--primary-text-color, #212121);
@@ -970,12 +977,20 @@ export const cardStyles = css`
   .seg.heat {
     background: var(--etp-heat);
   }
+  /* cooling times */
+  .seg.cool {
+    background: var(--etp-cool);
+    color: var(--etp-cool-text);
+  }
   /* pending day: the saved slots faded underneath, new / changed draft slots a bit more yellow */
   .seg.saved {
     opacity: 0.3;
   }
   .seg.changed {
     background: color-mix(in srgb, var(--etp-heat) 55%, #ffd23f);
+  }
+  .seg.cool.changed {
+    background: color-mix(in srgb, var(--etp-cool) 55%, #ffd23f);
   }
   /* touching slots (another starts where one ends): a 1px line at the joint instead of a gap,
      towards the text colour so it stands out on every theme (lighter on dark, darker on light) */

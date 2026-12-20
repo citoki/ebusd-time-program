@@ -10,8 +10,8 @@ const slots = (n: number) => (n === 1 ? "1 interval" : `${n} intervale`);
 
 export const ro: Strings = {
   defaultTitle: "Program săptămânal",
-  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Apă caldă", cc: "Recirculare" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACM", cc: "REC" },
+  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Apă caldă", cc: "Recirculare", cool: "Răcire", silent: "Mod silențios" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACM", cc: "REC", cool: "RĂC", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Oră invalidă „${p.value}”`,
     start_24: () => "24:00 este permis doar ca oră de sfârșit",
@@ -60,6 +60,8 @@ export const ro: Strings = {
         : `În afara acestor intervale, zona încălzește doar la temperatura redusă de ${formatTemp(setback)} °C.`,
     hwc: () => "În afara acestor intervale apa caldă nu este reîncălzită.",
     cc: () => "În afara acestor intervale pompa de recirculare este oprită.",
+    cool: () => "În afara acestor intervale răcirea este oprită.",
+    silent: () => "În afara acestor intervale modul silențios nu este activ.",
   },
   status: {
     ok: "Conectat – valori de la ebusd",

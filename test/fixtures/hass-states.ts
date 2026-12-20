@@ -40,6 +40,16 @@ export const SAMPLE_WEEKS: Partial<Record<ProgramId, Week>> = {
 /** A second zone, for tests of systems that have one. */
 export const SAMPLE_Z2: Week = week([{ start: "17:00", end: "21:00", temp: 20 }], [{ start: "09:00", end: "21:00", temp: 20 }]);
 
+/** Cooling and silent mode (aroTHERM & GeniaAir only, issue #29); not in SAMPLE_WEEKS. */
+export const SAMPLE_COOL: Week = week(
+  [{ start: "12:00", end: "18:00", temp: 24 }],
+  [
+    { start: "11:00", end: "14:00", temp: 23 },
+    { start: "14:00", end: "19:00", temp: 24.5 },
+  ],
+);
+export const SAMPLE_SILENT: Week = week([{ start: "00:00", end: "06:00" }, { start: "22:00", end: "24:00" }], [{ start: "00:00", end: "08:00" }]);
+
 export const SAMPLE_SETBACK = "17.0";
 /** HwcTempDesired: the one temperature of all HWC slots (the sample slots mirror it). */
 export const SAMPLE_HWC_TEMP = "50.0";

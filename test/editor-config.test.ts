@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardConfig } from "../src/config.js";
-import { applies, fromConfig, toConfig } from "../src/editor/editor-config.js";
+import { applies, fromConfig, shownPrograms, toConfig, withHidden } from "../src/editor/editor-config.js";
 
 const TYPE = "custom:ebusd-time-program-card";
 const cfg = (c: Record<string, unknown>): CardConfig => ({ type: TYPE, ...c }) as CardConfig;
@@ -97,4 +97,40 @@ describe("visual editor config", () => {
     const s = fromConfig(cfg({ verify_timeout: 60 }));
     expect(toConfig({ ...s, verify_timeout: NaN })).toEqual({ type: TYPE });
   });
+
+  describe("cooling and silent mode (arotherm_genia_ebusd only)", () => {
+    const AG = "arotherm_genia_ebusd";
+    /** Like HA: the editor sends a config, HA calls setConfig with it. */
+    const switchTo = (s: ReturnType<typeof fromConfig>, source: string) => {
+      const next = { ...s, source } as typeof s;
+      return fromConfig(toConfig(next), next);
+    };
+
+    it("hides them for other sources and restores them when switching back", () => {
+      const s = fromConfig(cfg({ source: AG, programs: ["z1", "cool", "hwc", "silent"] }));
+      const mqtt = switchTo(s, "mqtt");
+      expect(toConfig(mqtt).programs).toEqual(["z1", "hwc"]);
+      expect(shownPrograms(mqtt)).toEqual(["z1", "hwc"]);
+      const back = switchTo(mqtt, AG);
+      expect(toConfig(back)).toEqual({ type: TYPE, source: AG, programs: ["z1", "cool", "hwc", "silent"] });
+    });
+
+    it("falls back to the defaults when nothing else is left, and restores the list", () => {
+      const s = fromConfig(cfg({ source: AG, programs: ["cool", "silent"] }));
+      const mqtt = switchTo(s, "mqtt");
+      expect(toConfig(mqtt)).toEqual({ type: TYPE });
+      expect(shownPrograms(mqtt)).toEqual(["z1", "hwc", "cc"]);
+      expect(toConfig(switchTo(mqtt, AG)).programs).toEqual(["cool", "silent"]);
+    });
+
+    it("keeps hidden programs when the shown list is edited", () => {
+      const s = switchTo(fromConfig(cfg({ source: AG, programs: ["z1", "cool"] })), "vaillant_ebus");
+      expect(withHidden(s, ["z1", "hwc"])).toEqual(["z1", "hwc", "cool"]);
+    });
+
+    it("rejects them in a YAML config with another source", () => {
+      expect(() => fromConfig(cfg({ programs: ["cool"] }))).toThrow(/arotherm_genia_ebusd/);
+    });
+  });
 });
+

@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 periode" : `${n} perioder`);
 
 export const da: Strings = {
   defaultTitle: "Ugeprogram",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Varmt vand", cc: "Cirkulation" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "CIRK" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Varmt vand", cc: "Cirkulation", cool: "Køling", silent: "Lydsvag drift" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "CIRK", cool: "KØL", silent: "LYD" },
   issues: {
     invalid_time: (p) => `Ugyldigt tidspunkt "${p.value}"`,
     start_24: () => "24:00 er kun tilladt som sluttid",
@@ -59,6 +59,8 @@ export const da: Strings = {
         : `Uden for disse perioder varmer zonen kun op til sin sænkede temperatur på ${formatTemp(setback)} °C.`,
     hwc: () => "Uden for disse perioder opvarmes det varme vand ikke.",
     cc: () => "Uden for disse perioder er cirkulationspumpen slukket.",
+    cool: () => "Uden for disse perioder er køling slukket.",
+    silent: () => "Uden for disse perioder er lydsvag drift ikke aktiv.",
   },
   status: {
     ok: "Forbundet – værdier fra ebusd",
