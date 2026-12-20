@@ -44,4 +44,28 @@ export const PROGRAMS: Record<ProgramId, ProgramSpec> = {
     temp: null,
     maxSlots: HWC_MAX_SLOTS,
   },
+  /**
+   * Cooling and silent mode (issue #29): only with the aroTHERM & GeniaAir (eBUS) integration,
+   * whose spec table defines them (BASS3: 12 slots, cooling 15–30 °C per slot, default 22).
+   */
+  cool: {
+    id: "cool",
+    messagePrefix: "CoolingTimer",
+    temp: { min: 15, max: 30, step: 0.5 },
+    maxSlots: ZONE_MAX_SLOTS,
+    defaultTemp: 22,
+  },
+  silent: {
+    id: "silent",
+    messagePrefix: "SilentTimer",
+    temp: null,
+    maxSlots: ZONE_MAX_SLOTS,
+  },
 };
+
+/** Programs only the aroTHERM & GeniaAir (eBUS) integration offers (issue #29). */
+export const AROTHERM_ONLY: readonly ProgramId[] = ["cool", "silent"];
+
+/** Whether a program can be used with a card source. */
+export const programAvailable = (source: string, id: ProgramId): boolean =>
+  !AROTHERM_ONLY.includes(id) || source === "arotherm_genia_ebusd";

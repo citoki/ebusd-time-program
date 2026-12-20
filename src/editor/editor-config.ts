@@ -7,9 +7,10 @@
  * - Keys the editor doesn't know (HA's `grid_options`, `visibility`, …) are kept as they are.
  */
 import { resolveConfig, type CardConfig, type ProgramConfig } from "../config.js";
+import { programAvailable } from "../model/programs.js";
 import type { ProgramId } from "../model/types.js";
 
-export const PROGRAM_IDS: readonly ProgramId[] = ["z1", "z2", "z3", "hwc", "cc"];
+export const PROGRAM_IDS: readonly ProgramId[] = ["z1", "z2", "z3", "hwc", "cc", "cool", "silent"];
 export const isZone = (id: ProgramId): boolean => id === "z1" || id === "z2" || id === "z3";
 export const DEFAULT_PROGRAMS: readonly ProgramId[] = ["z1", "hwc", "cc"];
 
@@ -112,6 +113,22 @@ export function applies(s: EditorState, key: ScalarKey): boolean {
   }
 }
 
+/**
+ * The programs the card shows with the current source. Programs the source doesn't offer
+ * (cool/silent without arotherm_genia_ebusd) stay in `s.programs` but are hidden and not
+ * written, so switching the source back restores them. When none is left: the defaults,
+ * as the card then uses them.
+ */
+export function shownPrograms(s: EditorState): ProgramId[] {
+  const shown = s.programs.filter((id) => programAvailable(s.source, id));
+  return shown.length ? shown : [...DEFAULT_PROGRAMS];
+}
+
+/** A new list of shown programs, plus the hidden ones of `s` (kept at the end). */
+export function withHidden(s: EditorState, shown: readonly ProgramId[]): ProgramId[] {
+  return [...shown, ...s.programs.filter((id) => !programAvailable(s.source, id) && !shown.includes(id))];
+}
+
 /** Per-program settings that apply to a program with the current source. */
 export function programDetailApplies(s: EditorState, id: ProgramId, key: keyof ProgramDetails): boolean {
   switch (key) {
@@ -152,6 +169,15 @@ export function fromConfig(config: CardConfig, prev?: EditorState): EditorState 
 
   const entries = config.programs ?? DEFAULT_PROGRAMS;
   s.programs = entries.map((e) => (typeof e === "string" ? e : e.id));
+  // programs hidden for this source are not in the config: keep them from before
+  if (prev) {
+    const hidden = prev.programs.filter((id) => !programAvailable(s.source, id) && !s.programs.includes(id));
+    if (hidden.length && config.programs === undefined && !prev.programs.some((id) => programAvailable(s.source, id))) {
+      s.programs = [...prev.programs];
+    } else {
+      for (const id of hidden) s.programs.splice(Math.min(prev.programs.indexOf(id), s.programs.length), 0, id);
+    }
+  }
   s.details = { ...(prev?.details ?? {}) };
   for (const entry of entries) {
     const { id, ...rest } = typeof entry === "string" ? { id: entry } : entry;
@@ -186,7 +212,7 @@ export function toConfig(s: EditorState, original: Partial<CardConfig> = {}): Ca
 }
 
 function writePrograms(s: EditorState, out: Record<string, unknown>): void {
-  const programs = s.programs.map((id): ProgramId | ProgramConfig => {
+  const programs = shownPrograms(s).map((id): ProgramId | ProgramConfig => {
     const entry: ProgramConfig = { id };
     const d = s.details[id] ?? {};
     for (const key of ["name", "message_prefix", "setback_entity", "temp_entity"] as const) {

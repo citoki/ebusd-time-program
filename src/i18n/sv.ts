@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 period" : `${n} perioder`);
 
 export const sv: Strings = {
   defaultTitle: "Veckoschema",
-  programNames: { z1: "Zon 1", z2: "Zon 2", z3: "Zon 3", hwc: "Varmvatten", cc: "Cirkulation" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "VVC" },
+  programNames: { z1: "Zon 1", z2: "Zon 2", z3: "Zon 3", hwc: "Varmvatten", cc: "Cirkulation", cool: "Kyla", silent: "Tyst läge" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "VVC", cool: "KYLA", silent: "TYST" },
   issues: {
     invalid_time: (p) => `Ogiltig tid ”${p.value}”`,
     start_24: () => "24:00 är bara tillåtet som sluttid",
@@ -59,6 +59,8 @@ export const sv: Strings = {
         : `Utanför dessa perioder värmer zonen bara till sin sänkta temperatur på ${formatTemp(setback)} °C.`,
     hwc: () => "Utanför dessa perioder värms varmvattnet inte upp.",
     cc: () => "Utanför dessa perioder är cirkulationspumpen avstängd.",
+    cool: () => "Utanför dessa perioder är kylan avstängd.",
+    silent: () => "Utanför dessa perioder är tyst läge inte aktivt.",
   },
   status: {
     ok: "Ansluten – värden från ebusd",

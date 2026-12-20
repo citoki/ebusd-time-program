@@ -2,7 +2,7 @@ import "../src/ebusd-time-program-card.js";
 import { resolveConfig, type CardConfig } from "../src/config.js";
 import type { Hass } from "../src/hass.js";
 import { FakeEbusd } from "../test/fake-ebusd.js";
-import { SAMPLE_WEEKS, sampleStates } from "../test/fixtures/hass-states.js";
+import { SAMPLE_COOL, SAMPLE_SILENT, SAMPLE_WEEKS, sampleStates } from "../test/fixtures/hass-states.js";
 import { DAYS, type ProgramId, type Week } from "../src/model/types.js";
 import { mountScenarioBar } from "./scenarios.js";
 import { applyHaTheme, mountSettingsBar } from "./settings-bar.js";
@@ -16,7 +16,8 @@ import { applyHaTheme, mountSettingsBar } from "./settings-bar.js";
 //   source=vaillant_ebus|arotherm_genia_ebusd  read/write through the (fake) integration's actions instead of MQTT
 //   refresh=60           service sources: seconds between reads (default 300)
 //   state=startup|weekend|slot|offline|noslotmsg|nohwc   start in a sensor-state scenario (toolbar on the page)
-//   programs=z1,z2,hwc   programs to show (the fake system has no Z2/Z3 sensors)
+//   programs=z1,z2,hwc   programs to show (the fake system has no Z2/Z3 sensors;
+//                        cool,silent need source=arotherm_genia_ebusd)
 //   lang=de|fr|en-GB|…   card language (default: hass.language = en)
 //   mode=preview  stacked=1   read-only preview card (stacked: all programs, no tabs);
 //                        without mode=preview three preview cards (week, today + tomorrow, today) are shown next to the edit cards
@@ -73,7 +74,9 @@ const TOUCHING: Partial<Record<ProgramId, Week>> = {
   ) as Week,
 };
 
-const ebusd = new FakeEbusd(resolveConfig(config), sampleStates(params.get("sample") === "touching" ? TOUCHING : SAMPLE_WEEKS), {
+// cooling and silent mode (programs=…,cool,silent with source=arotherm_genia_ebusd)
+const weeks = { ...(params.get("sample") === "touching" ? TOUCHING : SAMPLE_WEEKS), cool: SAMPLE_COOL, silent: SAMPLE_SILENT };
+const ebusd = new FakeEbusd(resolveConfig(config), sampleStates(weeks), {
   delay: Number(params.get("delay") ?? 300),
   ignoreWrites: new Set((params.get("ignore") ?? "").split(",").filter(Boolean)),
 });

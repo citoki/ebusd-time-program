@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 plage" : `${n} plages`);
 
 export const fr: Strings = {
   defaultTitle: "Programme hebdomadaire",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Eau chaude", cc: "Circulation" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ECS", cc: "CIRC" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Eau chaude", cc: "Circulation", cool: "Rafraîchissement", silent: "Mode silencieux" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ECS", cc: "CIRC", cool: "RAFR", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Heure invalide « ${p.value} »`,
     start_24: () => "24:00 n’est autorisé que comme heure de fin",
@@ -59,6 +59,8 @@ export const fr: Strings = {
         : `En dehors de ces plages, la zone ne chauffe qu’à sa température réduite de ${formatTemp(setback)} °C.`,
     hwc: () => "En dehors de ces plages, l’eau chaude n’est pas réchauffée.",
     cc: () => "En dehors de ces plages, la pompe de circulation est arrêtée.",
+    cool: () => "En dehors de ces plages, le rafraîchissement est arrêté.",
+    silent: () => "En dehors de ces plages, le mode silencieux n’est pas actif.",
   },
   status: {
     ok: "Connecté – valeurs d’ebusd",

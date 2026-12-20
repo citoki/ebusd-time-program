@@ -17,8 +17,8 @@ const slots = (n: number) => plural(n, "przedział", "przedziały", "przedział�
 
 export const pl: Strings = {
   defaultTitle: "Program tygodniowy",
-  programNames: { z1: "Strefa 1", z2: "Strefa 2", z3: "Strefa 3", hwc: "Ciepła woda", cc: "Cyrkulacja" },
-  programShort: { z1: "S1", z2: "S2", z3: "S3", hwc: "CWU", cc: "CYRK" },
+  programNames: { z1: "Strefa 1", z2: "Strefa 2", z3: "Strefa 3", hwc: "Ciepła woda", cc: "Cyrkulacja", cool: "Chłodzenie", silent: "Tryb cichy" },
+  programShort: { z1: "S1", z2: "S2", z3: "S3", hwc: "CWU", cc: "CYRK", cool: "CHŁ", silent: "CICHY" },
   issues: {
     invalid_time: (p) => `Nieprawidłowa godzina „${p.value}”`,
     start_24: () => "24:00 jest dozwolone tylko jako koniec",
@@ -67,6 +67,8 @@ export const pl: Strings = {
         : `Poza tymi przedziałami strefa grzeje tylko do temperatury obniżonej ${formatTemp(setback)} °C.`,
     hwc: () => "Poza tymi przedziałami ciepła woda nie jest podgrzewana.",
     cc: () => "Poza tymi przedziałami pompa cyrkulacyjna jest wyłączona.",
+    cool: () => "Poza tymi przedziałami chłodzenie jest wyłączone.",
+    silent: () => "Poza tymi przedziałami tryb cichy nie jest aktywny.",
   },
   status: {
     ok: "Połączono – wartości z ebusd",

@@ -6,14 +6,23 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import type { CardConfig } from "../config.js";
 import type { Hass } from "../hass.js";
 import { LANGUAGES } from "../i18n/index.js";
+import { programAvailable } from "../model/programs.js";
 import type { ProgramId } from "../model/types.js";
-import { applies, fromConfig, isZone, PROGRAM_IDS, toConfig, type EditorState, type ProgramDetails, type ScalarKey } from "./editor-config.js";
+import { applies, fromConfig, isZone, PROGRAM_IDS, shownPrograms, toConfig, withHidden, type EditorState, type ProgramDetails, type ScalarKey } from "./editor-config.js";
 import { editorStrings, type EditorStrings } from "./strings.js";
 
 export const EDITOR_TAG = "ebusd-time-program-card-editor";
 
-const PROGRAM_SHORT: Record<ProgramId, string> = { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC" };
-const MESSAGE_PREFIX: Record<ProgramId, string> = { z1: "Z1Timer", z2: "Z2Timer", z3: "Z3Timer", hwc: "HwcTimer", cc: "CcTimer" };
+const PROGRAM_SHORT: Record<ProgramId, string> = { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC", cool: "COOL", silent: "SIL" };
+const MESSAGE_PREFIX: Record<ProgramId, string> = {
+  z1: "Z1Timer",
+  z2: "Z2Timer",
+  z3: "Z3Timer",
+  hwc: "HwcTimer",
+  cc: "CcTimer",
+  cool: "CoolingTimer",
+  silent: "SilentTimer",
+};
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English",
@@ -111,7 +120,7 @@ export class EbusdTimeProgramCardEditor extends LitElement {
 
   private _setPrograms(programs: ProgramId[]): void {
     if (!this._state) return;
-    this._update({ ...this._state, programs });
+    this._update({ ...this._state, programs: withHidden(this._state, programs) });
   }
 
   private _setDetail(id: ProgramId, key: keyof ProgramDetails, value: string): void {
@@ -222,16 +231,17 @@ export class EbusdTimeProgramCardEditor extends LitElement {
   }
 
   private _renderPrograms(s: EditorState, t: EditorStrings): TemplateResult {
-    const missing = PROGRAM_IDS.filter((id) => !s.programs.includes(id));
+    const programs = shownPrograms(s);
+    const missing = PROGRAM_IDS.filter((id) => programAvailable(s.source, id) && !programs.includes(id));
     const move = (i: number, d: -1 | 1) => {
-      const list = [...s.programs];
+      const list = [...programs];
       [list[i], list[i + d]] = [list[i + d]!, list[i]!];
       this._setPrograms(list);
     };
     const service = s.source !== "mqtt";
     return html`
       <ul class="programs">
-        ${s.programs.map((id, i) => {
+        ${programs.map((id, i) => {
           const d = s.details[id] ?? {};
           const open = this._openProgram === id;
           const name = d.name?.trim();
@@ -240,7 +250,7 @@ export class EbusdTimeProgramCardEditor extends LitElement {
             <div class="program-row">
               <span class="order">
                 <button title=${t.moveUp} aria-label=${t.moveUp} ?disabled=${i === 0} @click=${() => move(i, -1)}>▲</button>
-                <button title=${t.moveDown} aria-label=${t.moveDown} ?disabled=${i === s.programs.length - 1} @click=${() => move(i, 1)}>▼</button>
+                <button title=${t.moveDown} aria-label=${t.moveDown} ?disabled=${i === programs.length - 1} @click=${() => move(i, 1)}>▼</button>
               </span>
               <span class="badge">${PROGRAM_SHORT[id]}</span>
               <span class="program-name">
@@ -250,8 +260,8 @@ export class EbusdTimeProgramCardEditor extends LitElement {
               </span>
               <button class="icon-btn" title=${t.settings} aria-label=${t.settings} aria-expanded=${open ? "true" : "false"}
                 @click=${() => (this._openProgram = open ? null : id)}>⚙</button>
-              <button class="icon-btn" title=${s.programs.length === 1 ? t.removeLast : t.remove} aria-label=${t.remove}
-                ?disabled=${s.programs.length === 1} @click=${() => this._setPrograms(s.programs.filter((x) => x !== id))}>✕</button>
+              <button class="icon-btn" title=${programs.length === 1 ? t.removeLast : t.remove} aria-label=${t.remove}
+                ?disabled=${programs.length === 1} @click=${() => this._setPrograms(programs.filter((x) => x !== id))}>✕</button>
             </div>
             ${open ? this._renderProgramDetails(s, t, id) : nothing}
           </li>`;
@@ -260,7 +270,7 @@ export class EbusdTimeProgramCardEditor extends LitElement {
       ${missing.length
         ? html`<div class="add-row">
             <span class="field-label">${t.add}</span>
-            ${missing.map((id) => html`<button class="chip" @click=${() => this._setPrograms([...s.programs, id])}>+ ${t.program[id]}</button>`)}
+            ${missing.map((id) => html`<button class="chip" @click=${() => this._setPrograms([...programs, id])}>+ ${t.program[id]}</button>`)}
           </div>`
         : nothing}
       <p class="helper">${t.programsHelp}</p>`;
@@ -289,7 +299,7 @@ export class EbusdTimeProgramCardEditor extends LitElement {
             helper: t.messagePrefixHelp,
           })
         : nothing}
-      ${id === "cc" && !mqtt ? html`<p class="helper">${t.noMoreSettings}</p>` : nothing}
+      ${!isZone(id) && id !== "hwc" && !mqtt ? html`<p class="helper">${t.noMoreSettings}</p>` : nothing}
     </div>`;
   }
 

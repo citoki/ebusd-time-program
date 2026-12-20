@@ -14,8 +14,8 @@ const FIELD: Record<Field, string> = { start: "Start", end: "End", temp: "Temper
 export const en = {
   // card and program names (used when the YAML does not set them)
   defaultTitle: "Weekly schedule",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Hot water", cc: "Circulation" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Hot water", cc: "Circulation", cool: "Cooling", silent: "Silent mode" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC", cool: "COOL", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Invalid time "${p.value}"`,
     start_24: () => "24:00 is only allowed as end time",
@@ -64,6 +64,8 @@ export const en = {
         : `Outside these slots the zone only heats to its set-back temperature of ${formatTemp(setback)} °C.`,
     hwc: () => "Outside these slots hot water is not reheated.",
     cc: () => "Outside these slots the circulation pump is off.",
+    cool: () => "Outside these slots cooling is off.",
+    silent: () => "Outside these slots silent mode is not active.",
   },
   status: {
     ok: "Connected – values from ebusd",

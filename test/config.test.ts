@@ -151,6 +151,8 @@ describe("config", () => {
     [{ programs: ["cc", "cc"] }, "twice"],
     [{ source: "rest" }, "Unknown source"],
     [{ refresh_interval: -1 }, "refresh_interval"],
+    [{ programs: ["cool"] }, "only available with source: arotherm_genia_ebusd"],
+    [{ programs: ["z1", "silent"], source: "vaillant_ebus" }, "only available with source: arotherm_genia_ebusd"],
   ])("rejects %j", (extra, msg) => {
     expect(() => resolveConfig({ type: "x", ...(extra as object) })).toThrow(ConfigError);
     expect(() => resolveConfig({ type: "x", ...(extra as object) })).toThrow(msg);
@@ -170,5 +172,13 @@ describe("config", () => {
       expect(() => resolveConfig({ type: "x", [key]: "tru" } as never)).toThrow(`\`${key}\` must be true or false (got "tru")`);
       expect(() => resolveConfig({ type: "x", [key]: false } as never)).not.toThrow();
     }
+  });
+
+  it("accepts cooling and silent mode with arotherm_genia_ebusd (issue #29)", () => {
+    const c = resolveConfig({ type: "x", source: "arotherm_genia_ebusd", programs: ["cool", "silent"] });
+    expect(c.programs.map((p) => [p.spec.messagePrefix, p.spec.maxSlots, p.spec.temp])).toEqual([
+      ["CoolingTimer", 12, { min: 15, max: 30, step: 0.5 }],
+      ["SilentTimer", 12, null],
+    ]);
   });
 });

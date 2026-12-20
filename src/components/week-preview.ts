@@ -126,7 +126,7 @@ function renderSegment(
   const width = Math.max(((end - start) / MINUTES_PER_DAY) * 100, 0.8);
   const label = `${slot.start}–${slot.end}${slot.temp !== undefined && spec.temp ? ` · ${formatTemp(slot.temp)} °C` : ""}`;
   const text = labels && spec.temp && slot.temp !== undefined && end - start >= LABEL_MIN_MINUTES ? shortTemp(slot.temp) : "";
-  return html`<span class="seg ${spec.temp ? "heat" : ""} ${kind} ${joined ? "join-before" : ""}" style="left:${left}%;width:${width}%" title=${label}
+  return html`<span class="seg ${spec.id === "cool" ? "cool" : spec.temp ? "heat" : ""} ${kind} ${joined ? "join-before" : ""}" style="left:${left}%;width:${width}%" title=${label}
     >${text}</span
   >`;
 }

@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 tijdvak" : `${n} tijdvakken`);
 
 export const nl: Strings = {
   defaultTitle: "Weekprogramma",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warm water", cc: "Circulatie" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "CIRC" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warm water", cc: "Circulatie", cool: "Koeling", silent: "Stille modus" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "CIRC", cool: "KOEL", silent: "STIL" },
   issues: {
     invalid_time: (p) => `Ongeldige tijd "${p.value}"`,
     start_24: () => "24:00 is alleen toegestaan als eindtijd",
@@ -59,6 +59,8 @@ export const nl: Strings = {
         : `Buiten deze tijdvakken verwarmt de zone alleen tot de verlaagde temperatuur van ${formatTemp(setback)} °C.`,
     hwc: () => "Buiten deze tijdvakken wordt het warme water niet bijverwarmd.",
     cc: () => "Buiten deze tijdvakken staat de circulatiepomp uit.",
+    cool: () => "Buiten deze tijdvakken staat de koeling uit.",
+    silent: () => "Buiten deze tijdvakken is de stille modus niet actief.",
   },
   status: {
     ok: "Verbonden – waarden van ebusd",

@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 fascia" : `${n} fasce`);
 
 export const it: Strings = {
   defaultTitle: "Programma settimanale",
-  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Acqua calda", cc: "Ricircolo" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "RIC" },
+  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Acqua calda", cc: "Ricircolo", cool: "Raffrescamento", silent: "Modalità silenziosa" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "RIC", cool: "RAFF", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Orario non valido «${p.value}»`,
     start_24: () => "24:00 è consentito solo come orario di fine",
@@ -59,6 +59,8 @@ export const it: Strings = {
         : `Al di fuori di queste fasce la zona riscalda solo alla temperatura ridotta di ${formatTemp(setback)} °C.`,
     hwc: () => "Al di fuori di queste fasce l’acqua calda non viene riscaldata.",
     cc: () => "Al di fuori di queste fasce la pompa di ricircolo è spenta.",
+    cool: () => "Al di fuori di queste fasce il raffrescamento è spento.",
+    silent: () => "Al di fuori di queste fasce la modalità silenziosa non è attiva.",
   },
   status: {
     ok: "Connesso – valori da ebusd",
