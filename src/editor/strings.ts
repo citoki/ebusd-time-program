@@ -13,7 +13,7 @@ export const editorEn = {
   modePreviewHint: "Read-only week chart, much smaller",
 
   programs: "Programs",
-  program: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Hot water", cc: "Circulation", cool: "Cooling", silent: "Silent mode" } as Record<ProgramId, string>,
+  program: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Hot water", cc: "Circulation", cool1: "Cooling Zone 1", cool2: "Cooling Zone 2", cool3: "Cooling Zone 3", silent: "Silent mode" } as Record<ProgramId, string>,
   add: "Add",
   moveUp: "Move up",
   moveDown: "Move down",
@@ -119,7 +119,7 @@ export const editorDe: EditorStrings = {
   modePreviewHint: "Nur-Lese-Wochengrafik, viel kleiner",
 
   programs: "Programme",
-  program: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warmwasser", cc: "Zirkulation", cool: "Kühlung", silent: "Flüsterbetrieb" },
+  program: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warmwasser", cc: "Zirkulation", cool1: "Kühlung Zone 1", cool2: "Kühlung Zone 2", cool3: "Kühlung Zone 3", silent: "Flüsterbetrieb" },
   add: "Hinzufügen",
   moveUp: "Nach oben",
   moveDown: "Nach unten",

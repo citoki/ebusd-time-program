@@ -54,7 +54,13 @@ interface Choice {
   apply: (value: string) => void;
 }
 
-export function mountSettingsBar(config: CardConfig, reconfigure: () => void): void {
+/** The dev page's toolbar: a heading with the link to the visual editor, then titled rows of controls. */
+export interface Toolbar {
+  /** Adds a row below the existing ones. */
+  row(title: string): HTMLElement;
+}
+
+export function mountSettingsBar(config: CardConfig, reconfigure: () => void): Toolbar {
   const choices: Choice[] = [
     {
       label: "Language",
@@ -94,8 +100,25 @@ export function mountSettingsBar(config: CardConfig, reconfigure: () => void): v
     },
   ];
 
-  const bar = document.createElement("div");
-  bar.className = "scenarios settings";
+  const bar = document.createElement("header");
+  bar.className = "toolbar";
+  const head = document.createElement("div");
+  head.className = "toolbar-head";
+  const title = document.createElement("strong");
+  title.textContent = "eBUSd Time Program Card – dev";
+  head.append(title, pageLink("Visual editor →", "editor.html"));
+  bar.append(head);
+  const row = (text: string): HTMLElement => {
+    const t = document.createElement("span");
+    t.className = "row-title";
+    t.textContent = text;
+    const r = document.createElement("div");
+    r.className = "row";
+    bar.append(t, r);
+    return r;
+  };
+
+  const display = row("Display");
   const params = new URLSearchParams(location.search);
   for (const c of choices) {
     const label = document.createElement("label");
@@ -111,13 +134,11 @@ export function mountSettingsBar(config: CardConfig, reconfigure: () => void): v
       history.replaceState(null, "", url);
     });
     label.append(select);
-    bar.append(label);
+    display.append(label);
   }
-  bar.append(sourceAndPrograms(config, reconfigure));
-  const link = pageLink("Visual editor →", "editor.html");
-  link.style.marginLeft = "auto";
-  bar.append(link);
+  row("Data").append(...sourceAndPrograms(config, reconfigure));
   document.body.prepend(bar);
+  return { row };
 }
 
 /** Link (styled as a button) to the other dev page, keeping the language and HA theme. */
@@ -151,13 +172,10 @@ function setParam(param: string, value: string, fallback: string): void {
 
 /**
  * Source select and one checkbox per program (in PROGRAM_IDS order, the tab order).
- * Programs the source doesn't offer (cool/silent without arotherm) are unchecked and disabled,
+ * Programs the source doesn't offer (cool1–3/silent without arotherm) are unchecked and disabled,
  * as the card would reject the config. At least one program stays checked.
  */
-function sourceAndPrograms(config: CardConfig, reconfigure: () => void): HTMLElement {
-  const wrap = document.createElement("span");
-  wrap.className = "source-programs";
-
+function sourceAndPrograms(config: CardConfig, reconfigure: () => void): HTMLElement[] {
   const label = document.createElement("label");
   label.textContent = "Source: ";
   const select = document.createElement("select");
@@ -210,6 +228,5 @@ function sourceAndPrograms(config: CardConfig, reconfigure: () => void): HTMLEle
       reconfigure();
     });
   }
-  wrap.append(label, group);
-  return wrap;
+  return [label, group];
 }

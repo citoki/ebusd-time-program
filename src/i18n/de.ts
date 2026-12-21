@@ -8,8 +8,8 @@ const days = (n: number) => (n === 1 ? "1 Tag" : `${n} Tage`);
 
 export const de: Strings = {
   defaultTitle: "Wochenprogramm",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warmwasser", cc: "Zirkulation", cool: "Kühlung", silent: "Flüsterbetrieb" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "ZIRK", cool: "KÜHL", silent: "FLÜS" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warmwasser", cc: "Zirkulation", cool1: "Kühlung Zone 1", cool2: "Kühlung Zone 2", cool3: "Kühlung Zone 3", silent: "Flüsterbetrieb" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "ZIRK", cool1: "KÜHL Z1", cool2: "KÜHL Z2", cool3: "KÜHL Z3", silent: "FLÜS" },
   issues: {
     invalid_time: (p) => `Ungültige Uhrzeit „${p.value}“`,
     start_24: () => "24:00 ist nur als Ende erlaubt",
@@ -127,6 +127,9 @@ export const de: Strings = {
   cancelling: "Stoppt nach diesem Tag …",
   saved: (d: string, n: number) => `Gespeichert für ${d} (${days(n)}) – vom Regler bestätigt`,
   restored: "Vorheriges Programm wiederhergestellt",
+  coolingOffHint: (circuit: number) => `Ist die Kühlung eingeschaltet? Solange sie aus ist, übernimmt der Regler das Kühlprogramm eventuell nicht. Schalter „Heizkreis ${circuit} Kühlung aktiviert“ der Integration aroTHERM & GeniaAir einschalten und erneut versuchen.`,
+  coolingOff: (circuit: number) => `Die Kühlung ist ausgeschaltet. Solange sie aus ist, übernimmt der Regler das Kühlprogramm nicht. Schalter „Heizkreis ${circuit} Kühlung aktiviert“ der Integration aroTHERM & GeniaAir einschalten.`,
+  checkAgain: "Erneut prüfen",
   failedAt: (day: string) => `Schreiben bei ${day} abgebrochen`,
   cancelled: "Schreiben abgebrochen",
   cancelledHelp: (written: string) => (written ? `Bereits geschrieben: ${written}.` : "Es wurde kein Tag geschrieben."),

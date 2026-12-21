@@ -660,6 +660,9 @@ export const cardStyles = css`
     margin: 4px 0 0;
     font-size: 0.9rem;
   }
+  .busy-hint {
+    color: var(--etp-muted);
+  }
   .spinner {
     width: 14px;
     height: 14px;
@@ -885,6 +888,9 @@ export const cardStyles = css`
   .dot.warm {
     background: var(--etp-temp-warm);
   }
+  .dot.cool {
+    background: var(--etp-cool);
+  }
   .empty,
   .skeleton {
     padding: 18px 0;
@@ -989,8 +995,10 @@ export const cardStyles = css`
   .seg.changed {
     background: color-mix(in srgb, var(--etp-heat) 55%, #ffd23f);
   }
+  /* cooling: lighter blue instead (blue mixed with yellow would be green) */
   .seg.cool.changed {
-    background: color-mix(in srgb, var(--etp-cool) 55%, #ffd23f);
+    background: color-mix(in srgb, var(--etp-cool) 55%, #fff);
+    color: #1c1c1e;
   }
   /* touching slots (another starts where one ends): a 1px line at the joint instead of a gap,
      towards the text colour so it stands out on every theme (lighter on dark, darker on light) */

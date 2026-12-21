@@ -49,7 +49,7 @@ By default the card reads ebusd's MQTT sensors and writes with `mqtt.publish`. A
 integration that provides `read_time_program` and `write_time_program` actions:
 
 - **`vaillant_ebus`** — [Vaillant eBUS](https://github.com/MarkBovee/vaillant-ebus) (talks to ebusd over TCP without MQTT)
-- **`arotherm_genia_ebusd`** — [aroTHERM & GeniaAir (eBUS)](https://github.com/R91g/arotherm-genia-ebusd) (maps `z1` → `Z1Timer`, `hwc` → `HwcTimer`, `cc` → `CirculationTimer`, and the arotherm-only `cool` → `CoolingTimer`, `silent` → `SilentTimer`)
+- **`arotherm_genia_ebusd`** — [aroTHERM & GeniaAir (eBUS)](https://github.com/R91g/arotherm-genia-ebusd) (maps `z1` → `Z1Timer`, `hwc` → `HwcTimer`, `cc` → `CirculationTimer`, and the arotherm-only `cool1` → `CoolingTimer`, `cool2` → `Z2CoolingTimer`, `cool3` → `Z3CoolingTimer`, `silent` → `SilentTimer`)
 
 | Option | Description | Default |
 |---|---|---|
@@ -93,15 +93,23 @@ See [ebusd & entities](ebusd.md#different-names) for how entity ids and topics a
 | `z3` | Zone 3 | 5–30 °C |
 | `hwc` | Hot water | 35–70 °C |
 | `cc` | Circulation | – |
-| `cool` | Cooling (only with `source: arotherm_genia_ebusd`) | 15–30 °C |
+| `cool1` | Cooling Zone 1 (only with `source: arotherm_genia_ebusd`) | 15–30 °C |
+| `cool2` | Cooling Zone 2 (only with `source: arotherm_genia_ebusd`) | 15–30 °C |
+| `cool3` | Cooling Zone 3 (only with `source: arotherm_genia_ebusd`) | 15–30 °C |
 | `silent` | Silent mode (only with `source: arotherm_genia_ebusd`) | – |
+
+The controller only stores a cooling program while cooling of its circuit is switched on
+(switch "Circuit 1 Cooling Enabled", or 2 / 3 for the other zones, in the aroTHERM & GeniaAir integration). From integration
+version 1.5.1 on the card knows whether it is: while it is off, the cooling tab shows a warning
+and saving is blocked ("Check again" reads it after switching it on). With older versions the card
+shows a hint when a cooling write fails.
 
 An entry is either the id or an object with these keys:
 
 | Key | Description |
 |---|---|
 | `id` | Program id from the table above (required) |
-| `name` | Own name for tab and heading, e.g. `Ground floor`. Without it the tab shows the short form (`Z1`, `HWC`, `CC`) and the heading the full name in the card's language |
+| `name` | Own name for tab and heading, e.g. `Ground floor`. Without it the tab shows the short form (`Z1`, `HWC`, `CC`, `COOL Z1`) and the heading the full name in the card's language |
 | `message_prefix` | ebusd message prefix if your CSV names it differently, e.g. `Z2Timer` |
 | `setback_entity` | Zones: entity with the set-back temperature |
 | `temp_entity` | Hot water: entity with the one temperature of all slots (`number`/`input_number` can be changed, a `sensor` is only shown). Default: `sensor.` or `number.{prefix}_{circuit}_hwctempdesired` |

@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 διάστημα" : `${n} διαστ�
 
 export const el: Strings = {
   defaultTitle: "Εβδομαδιαίο πρόγραμμα",
-  programNames: { z1: "Ζώνη 1", z2: "Ζώνη 2", z3: "Ζώνη 3", hwc: "Ζεστό νερό", cc: "Ανακυκλοφορία", cool: "Ψύξη", silent: "Αθόρυβη λειτουργία" },
-  programShort: { z1: "Ζ1", z2: "Ζ2", z3: "Ζ3", hwc: "ΖΝΧ", cc: "ΑΝΑΚ", cool: "ΨΥΞ", silent: "ΑΘΟΡ" },
+  programNames: { z1: "Ζώνη 1", z2: "Ζώνη 2", z3: "Ζώνη 3", hwc: "Ζεστό νερό", cc: "Ανακυκλοφορία", cool1: "Ψύξη Ζώνη 1", cool2: "Ψύξη Ζώνη 2", cool3: "Ψύξη Ζώνη 3", silent: "Αθόρυβη λειτουργία" },
+  programShort: { z1: "Ζ1", z2: "Ζ2", z3: "Ζ3", hwc: "ΖΝΧ", cc: "ΑΝΑΚ", cool1: "ΨΥΞ Ζ1", cool2: "ΨΥΞ Ζ2", cool3: "ΨΥΞ Ζ3", silent: "ΑΘΟΡ" },
   issues: {
     invalid_time: (p) => `Μη έγκυρη ώρα «${p.value}»`,
     start_24: () => "Το 24:00 επιτρέπεται μόνο ως λήξη",
@@ -128,6 +128,9 @@ export const el: Strings = {
   cancelling: "Διακοπή μετά από αυτή την ημέρα …",
   saved: (d: string, n: number) => `Αποθηκεύτηκε για ${d} (${days(n)}) – επιβεβαιώθηκε από τον ελεγκτή`,
   restored: "Το προηγούμενο πρόγραμμα επαναφέρθηκε",
+  coolingOffHint: (circuit: number) => `Είναι ενεργοποιημένη η ψύξη; Όσο είναι απενεργοποιημένη, ο ελεγκτής ενδέχεται να μην αποθηκεύει το πρόγραμμα ψύξης. Ενεργοποιήστε το «Circuit ${circuit} Cooling Enabled» στην ενσωμάτωση aroTHERM & GeniaAir και δοκιμάστε ξανά.`,
+  coolingOff: (circuit: number) => `Η ψύξη είναι απενεργοποιημένη. Όσο είναι απενεργοποιημένη, ο ελεγκτής δεν αποθηκεύει το πρόγραμμα ψύξης. Ενεργοποιήστε το «Circuit ${circuit} Cooling Enabled» στην ενσωμάτωση aroTHERM & GeniaAir.`,
+  checkAgain: "Έλεγχος ξανά",
   failedAt: (day: string) => `Η εγγραφή σταμάτησε στην ημέρα ${day}`,
   cancelled: "Η εγγραφή ακυρώθηκε",
   cancelledHelp: (written: string) => (written ? `Ήδη γράφτηκαν: ${written}.` : "Δεν γράφτηκε καμία ημέρα."),

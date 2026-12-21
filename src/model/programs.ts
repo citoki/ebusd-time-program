@@ -26,6 +26,19 @@ const zone = (n: 1 | 2 | 3): ProgramSpec => ({
   setbackMessages: [`Z${n}SetbackTemp`, `Z${n}NightTemp`],
 });
 
+/**
+ * Cooling of circuit n (issue #29): only with the aroTHERM & GeniaAir (eBUS) integration, whose spec
+ * table defines them (BASS3: 12 slots, 15–30 °C per slot, default 22). Circuit 1 is `CoolingTimer`.
+ */
+const cooling = (n: 1 | 2 | 3): ProgramSpec => ({
+  id: `cool${n}`,
+  messagePrefix: n === 1 ? "CoolingTimer" : `Z${n}CoolingTimer`,
+  temp: { min: 15, max: 30, step: 0.5 },
+  maxSlots: ZONE_MAX_SLOTS,
+  defaultTemp: 22,
+  coolingCircuit: n,
+});
+
 export const PROGRAMS: Record<ProgramId, ProgramSpec> = {
   z1: zone(1),
   z2: zone(2),
@@ -44,17 +57,10 @@ export const PROGRAMS: Record<ProgramId, ProgramSpec> = {
     temp: null,
     maxSlots: HWC_MAX_SLOTS,
   },
-  /**
-   * Cooling and silent mode (issue #29): only with the aroTHERM & GeniaAir (eBUS) integration,
-   * whose spec table defines them (BASS3: 12 slots, cooling 15–30 °C per slot, default 22).
-   */
-  cool: {
-    id: "cool",
-    messagePrefix: "CoolingTimer",
-    temp: { min: 15, max: 30, step: 0.5 },
-    maxSlots: ZONE_MAX_SLOTS,
-    defaultTemp: 22,
-  },
+  cool1: cooling(1),
+  cool2: cooling(2),
+  cool3: cooling(3),
+  /** Silent mode (issue #29): only with the aroTHERM & GeniaAir (eBUS) integration. */
   silent: {
     id: "silent",
     messagePrefix: "SilentTimer",
@@ -64,7 +70,7 @@ export const PROGRAMS: Record<ProgramId, ProgramSpec> = {
 };
 
 /** Programs only the aroTHERM & GeniaAir (eBUS) integration offers (issue #29). */
-export const AROTHERM_ONLY: readonly ProgramId[] = ["cool", "silent"];
+export const AROTHERM_ONLY: readonly ProgramId[] = ["cool1", "cool2", "cool3", "silent"];
 
 /** Whether a program can be used with a card source. */
 export const programAvailable = (source: string, id: ProgramId): boolean =>

@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 tijdvak" : `${n} tijdvakken`);
 
 export const nl: Strings = {
   defaultTitle: "Weekprogramma",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warm water", cc: "Circulatie", cool: "Koeling", silent: "Stille modus" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "CIRC", cool: "KOEL", silent: "STIL" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Warm water", cc: "Circulatie", cool1: "Koeling Zone 1", cool2: "Koeling Zone 2", cool3: "Koeling Zone 3", silent: "Stille modus" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "WW", cc: "CIRC", cool1: "KOEL Z1", cool2: "KOEL Z2", cool3: "KOEL Z3", silent: "STIL" },
   issues: {
     invalid_time: (p) => `Ongeldige tijd "${p.value}"`,
     start_24: () => "24:00 is alleen toegestaan als eindtijd",
@@ -128,6 +128,9 @@ export const nl: Strings = {
   cancelling: "Stopt na deze dag …",
   saved: (d: string, n: number) => `Opgeslagen voor ${d} (${days(n)}) – bevestigd door de regelaar`,
   restored: "Vorig programma hersteld",
+  coolingOffHint: (circuit: number) => `Staat koeling aan? Zolang die uit staat, slaat de regelaar het koelprogramma mogelijk niet op. Zet „Circuit ${circuit} Cooling Enabled” aan in de aroTHERM & GeniaAir-integratie en probeer opnieuw.`,
+  coolingOff: (circuit: number) => `Koeling staat uit. Zolang die uit staat, slaat de regelaar het koelprogramma niet op. Zet „Circuit ${circuit} Cooling Enabled” aan in de aroTHERM & GeniaAir-integratie.`,
+  checkAgain: "Opnieuw controleren",
   failedAt: (day: string) => `Schrijven gestopt bij ${day}`,
   cancelled: "Schrijven geannuleerd",
   cancelledHelp: (written: string) => (written ? `Al geschreven: ${written}.` : "Er is geen dag geschreven."),

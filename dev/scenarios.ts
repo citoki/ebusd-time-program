@@ -146,8 +146,8 @@ export const SCENARIOS: Scenario[] = [
 ];
 
 /** A small toolbar above the cards. `initial` is the `?state=` URL parameter. */
-export function mountScenarioBar(ebusd: FakeEbusd, cfg: ResolvedConfig, initial: string | null): void {
-  const bar = document.createElement("div");
+export function mountScenarioBar(ebusd: FakeEbusd, cfg: ResolvedConfig, initial: string | null, row: HTMLElement): void {
+  const bar = document.createElement("span");
   bar.className = "scenarios";
   bar.innerHTML = `<span>Sensor states:</span>`;
   const buttons = SCENARIOS.map((sc) => {
@@ -167,6 +167,6 @@ export function mountScenarioBar(ebusd: FakeEbusd, cfg: ResolvedConfig, initial:
     else url.searchParams.set("state", sc.id);
     history.replaceState(null, "", url);
   };
-  document.body.prepend(bar);
+  row.append(bar);
   select(SCENARIOS.find((s) => s.id === initial) ?? SCENARIOS[0]!);
 }

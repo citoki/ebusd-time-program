@@ -107,29 +107,29 @@ describe("visual editor config", () => {
     };
 
     it("hides them for other sources and restores them when switching back", () => {
-      const s = fromConfig(cfg({ source: AG, programs: ["z1", "cool", "hwc", "silent"] }));
+      const s = fromConfig(cfg({ source: AG, programs: ["z1", "cool1", "hwc", "silent"] }));
       const mqtt = switchTo(s, "mqtt");
       expect(toConfig(mqtt).programs).toEqual(["z1", "hwc"]);
       expect(shownPrograms(mqtt)).toEqual(["z1", "hwc"]);
       const back = switchTo(mqtt, AG);
-      expect(toConfig(back)).toEqual({ type: TYPE, source: AG, programs: ["z1", "cool", "hwc", "silent"] });
+      expect(toConfig(back)).toEqual({ type: TYPE, source: AG, programs: ["z1", "cool1", "hwc", "silent"] });
     });
 
     it("falls back to the defaults when nothing else is left, and restores the list", () => {
-      const s = fromConfig(cfg({ source: AG, programs: ["cool", "silent"] }));
+      const s = fromConfig(cfg({ source: AG, programs: ["cool1", "silent"] }));
       const mqtt = switchTo(s, "mqtt");
       expect(toConfig(mqtt)).toEqual({ type: TYPE });
       expect(shownPrograms(mqtt)).toEqual(["z1", "hwc", "cc"]);
-      expect(toConfig(switchTo(mqtt, AG)).programs).toEqual(["cool", "silent"]);
+      expect(toConfig(switchTo(mqtt, AG)).programs).toEqual(["cool1", "silent"]);
     });
 
     it("keeps hidden programs when the shown list is edited", () => {
-      const s = switchTo(fromConfig(cfg({ source: AG, programs: ["z1", "cool"] })), "vaillant_ebus");
-      expect(withHidden(s, ["z1", "hwc"])).toEqual(["z1", "hwc", "cool"]);
+      const s = switchTo(fromConfig(cfg({ source: AG, programs: ["z1", "cool1"] })), "vaillant_ebus");
+      expect(withHidden(s, ["z1", "hwc"])).toEqual(["z1", "hwc", "cool1"]);
     });
 
     it("rejects them in a YAML config with another source", () => {
-      expect(() => fromConfig(cfg({ programs: ["cool"] }))).toThrow(/arotherm_genia_ebusd/);
+      expect(() => fromConfig(cfg({ programs: ["cool1"] }))).toThrow(/arotherm_genia_ebusd/);
     });
   });
 });

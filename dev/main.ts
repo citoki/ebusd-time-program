@@ -1,7 +1,7 @@
 import "../src/ebusd-time-program-card.js";
 import { resolveConfig, type CardConfig } from "../src/config.js";
 import type { Hass } from "../src/hass.js";
-import { FakeEbusd } from "../test/fake-ebusd.js";
+import { FakeEbusd, type CoolingSim } from "../test/fake-ebusd.js";
 import { SAMPLE_COOL, SAMPLE_SILENT, SAMPLE_WEEKS, sampleStates } from "../test/fixtures/hass-states.js";
 import { DAYS, type ProgramId, type Week } from "../src/model/types.js";
 import { mountScenarioBar } from "./scenarios.js";
@@ -17,7 +17,10 @@ import { applyHaTheme, mountSettingsBar } from "./settings-bar.js";
 //   refresh=60           service sources: seconds between reads (default 300)
 //   state=startup|weekend|slot|offline|noslotmsg|nohwc   start in a sensor-state scenario (toolbar on the page)
 //   programs=z1,z2,hwc   programs to show (the fake system has no Z2/Z3 sensors;
-//                        cool,silent need source=arotherm_genia_ebusd)
+//                        cool1,cool2,cool3,silent need source=arotherm_genia_ebusd)
+//   cooling=off          aroTHERM & GeniaAir: cooling switch of all circuits off (the controller ignores cooling slots)
+//   coolreport=none|unknown  what read_time_program reports in `enabled`: nothing (before 1.5.1) or null;
+//                        default: the switch state, and writes while it is off are refused (1.5.1+)
 //   lang=de|fr|en-GB|…   card language (default: hass.language = en)
 //   mode=preview  stacked=1   read-only preview card (stacked: all programs, no tabs);
 //                        without mode=preview three preview cards (week, today + tomorrow, today) are shown next to the edit cards
@@ -74,11 +77,27 @@ const TOUCHING: Partial<Record<ProgramId, Week>> = {
   ) as Week,
 };
 
-// cooling and silent mode (programs=…,cool,silent with source=arotherm_genia_ebusd)
-const weeks = { ...(params.get("sample") === "touching" ? TOUCHING : SAMPLE_WEEKS), cool: SAMPLE_COOL, silent: SAMPLE_SILENT };
+// cooling and silent mode (programs=…,cool1,silent with source=arotherm_genia_ebusd)
+const weeks = {
+  ...(params.get("sample") === "touching" ? TOUCHING : SAMPLE_WEEKS),
+  cool1: SAMPLE_COOL,
+  cool2: SAMPLE_COOL,
+  cool3: SAMPLE_COOL,
+  silent: SAMPLE_SILENT,
+};
+const REPORTS: [CoolingSim["report"], string][] = [
+  ["state", "its state (1.5.1+)"],
+  ["unknown", "unknown (null)"],
+  ["none", "nothing (before 1.5.1)"],
+];
+const cooling = (): CoolingSim => ({
+  on: params.get("cooling") !== "off",
+  report: REPORTS.find(([r]) => r === params.get("coolreport"))?.[0] ?? "state",
+});
 const ebusd = new FakeEbusd(resolveConfig(config), sampleStates(weeks), {
   delay: Number(params.get("delay") ?? 300),
   ignoreWrites: new Set((params.get("ignore") ?? "").split(",").filter(Boolean)),
+  cooling: cooling(),
 });
 const hassFor = (h: Hass): Hass => (params.get("nomqtt") ? { states: h.states, language: "en" } : h);
 
@@ -154,6 +173,32 @@ for (const id of frameIds) {
   });
 }
 
-mountScenarioBar(ebusd, resolveConfig(config), params.get("state"));
 // language / theme selectors: re-apply the config to all cards (resets their selection)
-mountSettingsBar(config, () => cards.forEach((card) => card.setConfig(configFor(card.dataset.frame!))));
+const toolbar = mountSettingsBar(config, () => cards.forEach((card) => card.setConfig(configFor(card.dataset.frame!))));
+mountScenarioBar(ebusd, resolveConfig(config), params.get("state"), toolbar.row("Simulation"));
+
+// cooling switch (aroTHERM & GeniaAir): changes the fake controller only; the cards see it on their
+// next read (refresh interval, "Check again", or after a failed cooling write), like in HA
+{
+  const row = toolbar.row("Cooling (aroTHERM)");
+  const choice = (label: string, id: string, param: string, fallback: string, options: [string, string][]) => {
+    const l = document.createElement("label");
+    l.textContent = `${label}: `;
+    const select = document.createElement("select");
+    select.id = id;
+    for (const [value, text] of options) select.add(new Option(text, value));
+    select.value = params.get(param) ?? fallback;
+    select.addEventListener("change", () => {
+      const url = new URL(location.href);
+      if (select.value === fallback) url.searchParams.delete(param);
+      else url.searchParams.set(param, select.value);
+      history.replaceState(null, "", url);
+      params.set(param, select.value);
+      ebusd.cooling = cooling();
+    });
+    l.append(select);
+    row.append(l);
+  };
+  choice("Switch", "cooling-switch", "cooling", "on", [["on", "on"], ["off", "off"]]);
+  choice("Integration reports", "cooling-report", "coolreport", "state", REPORTS);
+}

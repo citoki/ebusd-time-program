@@ -46,6 +46,8 @@ export interface ReadResponse {
   days: Partial<Record<Day, ServiceSlot[]>>;
   /** Days with slots the configuration cannot read (shown as unknown, never rewritten). */
   incomplete?: Day[];
+  /** Cooling programs (aroTHERM & GeniaAir (eBUS) 1.5.1+): whether cooling of the circuit is on; null: unknown. */
+  enabled?: boolean | null;
 }
 
 /** Response of `write_time_program`: the written days as the controller stored them. */
@@ -94,6 +96,7 @@ export function readFromResponse(response: ReadResponse, spec: ProgramSpec): Pro
   const read: ProgramRead = { status: complete ? "ok" : "loading", days, countMessage: null, missing: [] };
   const unreadable = DAYS.filter((d) => incomplete.has(d)).map((day) => ({ day }));
   if (unreadable.length) read.unreadable = unreadable;
+  if (typeof response.enabled === "boolean" || response.enabled === null) read.enabled = response.enabled;
   return read;
 }
 

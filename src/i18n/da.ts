@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 periode" : `${n} perioder`);
 
 export const da: Strings = {
   defaultTitle: "Ugeprogram",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Varmt vand", cc: "Cirkulation", cool: "Køling", silent: "Lydsvag drift" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "CIRK", cool: "KØL", silent: "LYD" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Varmt vand", cc: "Cirkulation", cool1: "Køling Zone 1", cool2: "Køling Zone 2", cool3: "Køling Zone 3", silent: "Lydsvag drift" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "CIRK", cool1: "KØL Z1", cool2: "KØL Z2", cool3: "KØL Z3", silent: "LYD" },
   issues: {
     invalid_time: (p) => `Ugyldigt tidspunkt "${p.value}"`,
     start_24: () => "24:00 er kun tilladt som sluttid",
@@ -128,6 +128,9 @@ export const da: Strings = {
   cancelling: "Stopper efter denne dag …",
   saved: (d: string, n: number) => `Gemt for ${d} (${days(n)}) – bekræftet af regulatoren`,
   restored: "Tidligere program gendannet",
+  coolingOffHint: (circuit: number) => `Er køling slået til? Så længe den er slået fra, gemmer styringen muligvis ikke køleprogrammet. Slå „Circuit ${circuit} Cooling Enabled“ til i aroTHERM & GeniaAir-integrationen og prøv igen.`,
+  coolingOff: (circuit: number) => `Køling er slået fra. Så længe den er slået fra, gemmer styringen ikke køleprogrammet. Slå „Circuit ${circuit} Cooling Enabled“ til i aroTHERM & GeniaAir-integrationen.`,
+  checkAgain: "Tjek igen",
   failedAt: (day: string) => `Skrivning stoppet ved ${day}`,
   cancelled: "Skrivning annulleret",
   cancelledHelp: (written: string) => (written ? `Allerede skrevet: ${written}.` : "Ingen dag blev skrevet."),

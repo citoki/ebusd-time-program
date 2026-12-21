@@ -14,8 +14,8 @@ const FIELD: Record<Field, string> = { start: "Start", end: "End", temp: "Temper
 export const en = {
   // card and program names (used when the YAML does not set them)
   defaultTitle: "Weekly schedule",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Hot water", cc: "Circulation", cool: "Cooling", silent: "Silent mode" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC", cool: "COOL", silent: "SIL" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Hot water", cc: "Circulation", cool1: "Cooling Zone 1", cool2: "Cooling Zone 2", cool3: "Cooling Zone 3", silent: "Silent mode" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC", cool1: "COOL Z1", cool2: "COOL Z2", cool3: "COOL Z3", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Invalid time "${p.value}"`,
     start_24: () => "24:00 is only allowed as end time",
@@ -137,6 +137,11 @@ export const en = {
   cancelling: "Stopping after this day …",
   saved: (days: string, n: number) => `Saved to ${days} (${n === 1 ? "1 day" : `${n} days`}) – confirmed by the controller`,
   restored: "Previous program restored",
+  /** After a failed write of a cooling program (#29), when the integration does not report whether cooling is on. */
+  coolingOffHint: (circuit: number) => `Is cooling switched on? While it is off, the controller may not store the cooling schedule. Switch on “Circuit ${circuit} Cooling Enabled” in the aroTHERM & GeniaAir integration and retry.`,
+  /** Cooling program while the integration reports cooling as switched off: Save is blocked. */
+  coolingOff: (circuit: number) => `Cooling is switched off. The controller does not store the cooling schedule while it is off. Switch on “Circuit ${circuit} Cooling Enabled” in the aroTHERM & GeniaAir integration.`,
+  checkAgain: "Check again",
   failedAt: (day: string) => `Write stopped at ${day}`,
   cancelled: "Write cancelled",
   cancelledHelp: (written: string) => (written ? `Already written: ${written}.` : "No day was written."),

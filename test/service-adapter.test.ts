@@ -262,9 +262,9 @@ describe("writing through the action", () => {
   });
 
   it("arotherm_genia_ebusd: reads and writes cooling with and silent mode without temperature (issue #29)", async () => {
-    const agCfg = resolveConfig({ type: "x", source: "arotherm_genia_ebusd", programs: ["cool", "silent"] });
+    const agCfg = resolveConfig({ type: "x", source: "arotherm_genia_ebusd", programs: ["cool1", "silent"] });
     const [cool, silent] = agCfg.programs.map((p) => p.spec) as [typeof z1, typeof z1];
-    const ebusd = new FakeEbusd(agCfg, sampleStates({ ...SAMPLE_WEEKS, cool: SAMPLE_COOL, silent: SAMPLE_SILENT }));
+    const ebusd = new FakeEbusd(agCfg, sampleStates({ ...SAMPLE_WEEKS, cool1: SAMPLE_COOL, silent: SAMPLE_SILENT }));
 
     const coolRead = await readProgramService(ebusd.hass(), agCfg, cool);
     expect(coolRead.status).toBe("ok");
@@ -282,6 +282,55 @@ describe("writing through the action", () => {
     expect(silentRead.days.saturday).toEqual(SAMPLE_SILENT.saturday);
     await writeDayService(ebusd.hass(), agCfg, silent, "tuesday", [{ start: "22:00", end: "24:00" }]);
     expect(ebusd.serviceLog.at(-1)!.data).toEqual({ program: "SilentTimer", days: ["tuesday"], slots: [{ start: "22:00", end: "24:00" }] });
+  });
+
+  describe("cooling switch (aroTHERM & GeniaAir 1.5.1+ `enabled`, issue #29)", () => {
+    const agCfg = resolveConfig({ type: "x", source: "arotherm_genia_ebusd", programs: ["cool1", "cool2", "silent"] });
+    const [cool, cool2, silent] = agCfg.programs.map((p) => p.spec) as [typeof z1, typeof z1, typeof z1];
+    const states = () => sampleStates({ ...SAMPLE_WEEKS, cool1: SAMPLE_COOL, cool2: SAMPLE_COOL, silent: SAMPLE_SILENT });
+
+    it("takes over `enabled` of cooling programs; absent when not reported", async () => {
+      const ebusd = new FakeEbusd(agCfg, states(), { cooling: { on: false, report: "state" } });
+      expect((await readProgramService(ebusd.hass(), agCfg, cool)).enabled).toBe(false);
+      ebusd.cooling.report = "unknown";
+      expect((await readProgramService(ebusd.hass(), agCfg, cool2)).enabled).toBeNull();
+      expect(ebusd.serviceLog.at(-1)!.data).toEqual({ program: "Z2CoolingTimer" });
+      expect("enabled" in (await readProgramService(ebusd.hass(), agCfg, silent))).toBe(false);
+      const old = new FakeEbusd(agCfg, states());
+      expect("enabled" in (await readProgramService(old.hass(), agCfg, cool))).toBe(false);
+    });
+
+    it("ignores an `enabled` that is not a boolean or null", () => {
+      const response = { program: "CoolingTimer", circuit: "bass3", temperature: true, days: {}, enabled: "off" } as unknown as ReadResponse;
+      expect("enabled" in readFromResponse(response, cool)).toBe(false);
+    });
+
+    it("a write while cooling is off fails with the integration's message; clearing a day works", async () => {
+      const ebusd = new FakeEbusd(agCfg, states(), { cooling: { on: false, report: "state" } });
+      await expect(writeDayService(ebusd.hass(), agCfg, cool, "monday", [{ start: "13:00", end: "17:00", temp: 23 }])).rejects.toMatchObject({
+        message: expect.stringContaining("Cooling is disabled for circuit 1"),
+      });
+      expect(await writeDayService(ebusd.hass(), agCfg, cool, "monday", [])).toEqual([]);
+      ebusd.cooling.on = true;
+      expect(await writeDayService(ebusd.hass(), agCfg, cool, "monday", [{ start: "13:00", end: "17:00", temp: 23 }])).toHaveLength(1);
+    });
+
+    it("switch off but not confirmed (unknown or older version): the write is attempted and fails at the read-back", async () => {
+      for (const report of ["unknown", "none"] as const) {
+        const ebusd = new FakeEbusd(agCfg, states(), { cooling: { on: false, report } });
+        await expect(writeDayService(ebusd.hass(), agCfg, cool, "monday", [{ start: "13:00", end: "17:00", temp: 23 }])).rejects.toMatchObject({
+          message: expect.stringContaining("did not store"),
+        });
+      }
+    });
+
+    it("the store keeps `enabled` when a written day is taken over", async () => {
+      const store = new ServiceStore();
+      const ebusd = new FakeEbusd(agCfg, states(), { cooling: { on: true, report: "state" } });
+      await store.load(ebusd.hass(), agCfg, cool, 300_000, 0);
+      store.setDay(agCfg, cool, "monday", []);
+      expect(store.get(agCfg, cool).enabled).toBe(true);
+    });
   });
 });
 

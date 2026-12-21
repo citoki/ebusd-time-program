@@ -8,6 +8,8 @@ export interface BusyPanelProps {
   programName: string;
   verifyTimeoutS: number;
   serviceLabel?: string | undefined;
+  /** Extra line below the reason of a failed write (cooling: is cooling switched on?). */
+  failHint?: string | undefined;
   onCancel: () => void;
   onRetry: () => void;
   onRestore: () => void;
@@ -72,7 +74,8 @@ export function renderBusyPanel(p: BusyPanelProps): TemplateResult {
       break;
     case "failed":
       head = html`<p class="busy-title error">✗ ${UI.failedAt(failed ? UI.dayLong[failed.day] : "")}</p>
-        <p class="busy-reason">${reasonText(failed?.reason, p.verifyTimeoutS, p.serviceLabel)}</p>`;
+        <p class="busy-reason">${reasonText(failed?.reason, p.verifyTimeoutS, p.serviceLabel)}</p>
+        ${p.failHint ? html`<p class="busy-reason busy-hint">${p.failHint}</p>` : nothing}`;
       actions = renderEndActions(p, canRestore, UI.retry);
       break;
     case "cancelled":

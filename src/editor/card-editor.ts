@@ -13,14 +13,16 @@ import { editorStrings, type EditorStrings } from "./strings.js";
 
 export const EDITOR_TAG = "ebusd-time-program-card-editor";
 
-const PROGRAM_SHORT: Record<ProgramId, string> = { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC", cool: "COOL", silent: "SIL" };
+const PROGRAM_SHORT: Record<ProgramId, string> = { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HWC", cc: "CC", cool1: "COOL Z1", cool2: "COOL Z2", cool3: "COOL Z3", silent: "SIL" };
 const MESSAGE_PREFIX: Record<ProgramId, string> = {
   z1: "Z1Timer",
   z2: "Z2Timer",
   z3: "Z3Timer",
   hwc: "HwcTimer",
   cc: "CcTimer",
-  cool: "CoolingTimer",
+  cool1: "CoolingTimer",
+  cool2: "Z2CoolingTimer",
+  cool3: "Z3CoolingTimer",
   silent: "SilentTimer",
 };
 
