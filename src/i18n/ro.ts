@@ -10,8 +10,8 @@ const slots = (n: number) => (n === 1 ? "1 interval" : `${n} intervale`);
 
 export const ro: Strings = {
   defaultTitle: "Program săptămânal",
-  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Apă caldă", cc: "Recirculare", cool: "Răcire", silent: "Mod silențios" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACM", cc: "REC", cool: "RĂC", silent: "SIL" },
+  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Apă caldă", cc: "Recirculare", cool1: "Răcire Zona 1", cool2: "Răcire Zona 2", cool3: "Răcire Zona 3", silent: "Mod silențios" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACM", cc: "REC", cool1: "RĂC Z1", cool2: "RĂC Z2", cool3: "RĂC Z3", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Oră invalidă „${p.value}”`,
     start_24: () => "24:00 este permis doar ca oră de sfârșit",
@@ -129,7 +129,9 @@ export const ro: Strings = {
   cancelling: "Se oprește după această zi …",
   saved: (d: string, n: number) => `Salvat pentru ${d} (${days(n)}) – confirmat de regulator`,
   restored: "Programul anterior a fost restaurat",
-  coolingOffHint: "Este pornită răcirea? Cât timp este oprită, regulatorul poate să nu salveze programul de răcire. Porniți „Circuit 1 Cooling Enabled” în integrarea aroTHERM & GeniaAir și reîncercați.",
+  coolingOffHint: (circuit: number) => `Este pornită răcirea? Cât timp este oprită, regulatorul poate să nu salveze programul de răcire. Porniți „Circuit ${circuit} Cooling Enabled” în integrarea aroTHERM & GeniaAir și reîncercați.`,
+  coolingOff: (circuit: number) => `Răcirea este oprită. Cât timp este oprită, regulatorul nu salvează programul de răcire. Porniți „Circuit ${circuit} Cooling Enabled” în integrarea aroTHERM & GeniaAir.`,
+  checkAgain: "Verificați din nou",
   failedAt: (day: string) => `Scrierea s-a oprit la ${day}`,
   cancelled: "Scriere anulată",
   cancelledHelp: (written: string) => (written ? `Deja scris: ${written}.` : "Nu a fost scrisă nicio zi."),

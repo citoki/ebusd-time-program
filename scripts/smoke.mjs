@@ -160,7 +160,7 @@ await check("source arotherm_genia_ebusd: read and write circulation through Cir
   expectEqual(await text(card.locator(".field.time").nth(1)), "06:20", "end time after write");
 });
 
-await check("source arotherm_genia_ebusd: cooling write the controller ignores shows the cooling switch hint (#29)", "source=arotherm_genia_ebusd&programs=z1,cool,silent&tab=1&delay=0&ignore=CoolingTimer_Monday", async (card) => {
+await check("source arotherm_genia_ebusd: cooling write the controller ignores shows the cooling switch hint (#29)", "source=arotherm_genia_ebusd&programs=z1,cool1,silent&tab=1&delay=0&coolreport=none&ignore=CoolingTimer_Monday", async (card) => {
   await card.locator(".slot-row").first().waitFor();
   await card.locator(".field.pill").first().click(); // 24.0 °C
   const sheet = card.locator("dialog[open]");
@@ -172,7 +172,7 @@ await check("source arotherm_genia_ebusd: cooling write the controller ignores s
   if (!hint.includes("Circuit 1 Cooling Enabled")) throw new Error(`cooling hint missing: ${hint}`);
 });
 
-await check("source arotherm_genia_ebusd: a failed silent mode write has no cooling hint", "source=arotherm_genia_ebusd&programs=z1,cool,silent&tab=2&delay=0&ignore=SilentTimer_Monday", async (card) => {
+await check("source arotherm_genia_ebusd: a failed silent mode write has no cooling hint", "source=arotherm_genia_ebusd&programs=z1,cool1,silent&tab=2&delay=0&ignore=SilentTimer_Monday", async (card) => {
   await card.locator(".slot-row").first().waitFor();
   await card.locator(".field.time").nth(1).click(); // end time of the first slot
   const sheet = card.locator("dialog[open]");
@@ -181,6 +181,46 @@ await check("source arotherm_genia_ebusd: a failed silent mode write has no cool
   await card.locator(".apply-bar .btn.primary").click();
   await card.locator(".busy-panel.failed").waitFor({ timeout: 15_000 });
   expectEqual(await card.locator(".busy-panel .busy-hint").count(), 0, "hint on a silent mode failure");
+});
+
+await check("cooling switch off (1.5.1+): warning, Save blocked; switched on + Check again: Save works (#29)", "source=arotherm_genia_ebusd&programs=z1,cool2&tab=1&delay=0&cooling=off", async (card, page) => {
+  await card.locator(".slot-row").first().waitFor();
+  const warning = await text(card.locator(".banner.cooling-off"));
+  if (!warning.includes("Circuit 2 Cooling Enabled")) throw new Error(`cooling-off warning missing: ${warning}`);
+  await card.locator(".field.pill").first().click();
+  const sheet = card.locator("dialog[open]");
+  await sheet.locator(".round-btn").nth(1).click(); // +0.5 °C
+  await sheet.locator(".btn.primary").click(); // Done
+  expectEqual(await card.locator(".apply-bar .btn.primary").isDisabled(), true, "Save disabled while cooling is off");
+  await page.selectOption("#cooling-switch", "on");
+  await card.locator(".banner.cooling-off .btn").click(); // Check again
+  await card.locator(".banner.cooling-off").waitFor({ state: "detached" });
+  await card.locator(".apply-bar .btn.primary").click();
+  await card.locator(".busy-panel.done").waitFor({ timeout: 15_000 });
+});
+
+await check("cooling switch reported on (1.5.1+): a failed write has no cooling hint", "source=arotherm_genia_ebusd&programs=z1,cool1&tab=1&delay=0&ignore=CoolingTimer_Monday", async (card) => {
+  await card.locator(".slot-row").first().waitFor();
+  await card.locator(".field.pill").first().click();
+  const sheet = card.locator("dialog[open]");
+  await sheet.locator(".round-btn").nth(1).click();
+  await sheet.locator(".btn.primary").click();
+  await card.locator(".apply-bar .btn.primary").click();
+  await card.locator(".busy-panel.failed").waitFor({ timeout: 15_000 });
+  expectEqual(await card.locator(".busy-panel .busy-hint").count(), 0, "hint although the integration reports cooling on");
+});
+
+await check("cooling reported unknown, switch actually off: write fails at the read-back, with the cooling hint", "source=arotherm_genia_ebusd&programs=z1,cool1&tab=1&delay=0&cooling=off&coolreport=unknown", async (card) => {
+  await card.locator(".slot-row").first().waitFor();
+  expectEqual(await card.locator(".banner.cooling-off").count(), 0, "warning although the state is unknown");
+  await card.locator(".field.pill").first().click();
+  const sheet = card.locator("dialog[open]");
+  await sheet.locator(".round-btn").nth(1).click();
+  await sheet.locator(".btn.primary").click();
+  await card.locator(".apply-bar .btn.primary").click();
+  await card.locator(".busy-panel.failed").waitFor({ timeout: 15_000 });
+  const hint = await text(card.locator(".busy-panel .busy-hint"));
+  if (!hint.includes("Circuit 1 Cooling Enabled")) throw new Error(`cooling hint missing: ${hint}`);
 });
 
 await browser.close();

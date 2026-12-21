@@ -10,8 +10,8 @@ const slots = (n: number) => `${n} idősáv`;
 
 export const hu: Strings = {
   defaultTitle: "Heti program",
-  programNames: { z1: "1. zóna", z2: "2. zóna", z3: "3. zóna", hwc: "Melegvíz", cc: "Cirkuláció", cool: "Hűtés", silent: "Csendes üzem" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HMV", cc: "CIRK", cool: "HŰT", silent: "CSEND" },
+  programNames: { z1: "1. zóna", z2: "2. zóna", z3: "3. zóna", hwc: "Melegvíz", cc: "Cirkuláció", cool1: "Hűtés 1. zóna", cool2: "Hűtés 2. zóna", cool3: "Hűtés 3. zóna", silent: "Csendes üzem" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "HMV", cc: "CIRK", cool1: "HŰT Z1", cool2: "HŰT Z2", cool3: "HŰT Z3", silent: "CSEND" },
   issues: {
     invalid_time: (p) => `Érvénytelen időpont: „${p.value}”`,
     start_24: () => "A 24:00 csak befejezésként engedélyezett",
@@ -129,7 +129,9 @@ export const hu: Strings = {
   cancelling: "Leáll e nap után …",
   saved: (d: string, n: number) => `Mentve: ${d} (${days(n)}) – a szabályozó megerősítette`,
   restored: "Az előző program visszaállítva",
-  coolingOffHint: "Be van kapcsolva a hűtés? Amíg ki van kapcsolva, a szabályozó lehet, hogy nem menti a hűtési programot. Kapcsolja be a(z) „Circuit 1 Cooling Enabled” kapcsolót az aroTHERM & GeniaAir integrációban, majd próbálja újra.",
+  coolingOffHint: (circuit: number) => `Be van kapcsolva a hűtés? Amíg ki van kapcsolva, a szabályozó lehet, hogy nem menti a hűtési programot. Kapcsolja be a(z) „Circuit ${circuit} Cooling Enabled” kapcsolót az aroTHERM & GeniaAir integrációban, majd próbálja újra.`,
+  coolingOff: (circuit: number) => `A hűtés ki van kapcsolva. Amíg ki van kapcsolva, a szabályozó nem menti a hűtési programot. Kapcsolja be a(z) „Circuit ${circuit} Cooling Enabled” kapcsolót az aroTHERM & GeniaAir integrációban.`,
+  checkAgain: "Újra ellenőrzés",
   failedAt: (day: string) => `Az írás leállt: ${day}`,
   cancelled: "Írás megszakítva",
   cancelledHelp: (written: string) => (written ? `Már beírva: ${written}.` : "Egy nap sem lett beírva."),

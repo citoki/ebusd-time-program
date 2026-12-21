@@ -54,7 +54,7 @@ document.body.innerHTML = `
     </div>
   </main>`;
 
-const ebusd = new FakeEbusd(resolveConfig({ type: "custom:ebusd-time-program-card" }), sampleStates({ ...SAMPLE_WEEKS, cool: SAMPLE_COOL, silent: SAMPLE_SILENT }), { delay: 150 });
+const ebusd = new FakeEbusd(resolveConfig({ type: "custom:ebusd-time-program-card" }), sampleStates({ ...SAMPLE_WEEKS, cool1: SAMPLE_COOL, cool2: SAMPLE_COOL, cool3: SAMPLE_COOL, silent: SAMPLE_SILENT }), { delay: 150 });
 const hass = (): Hass => ({ ...ebusd.hass(), language });
 const card = document.createElement("ebusd-time-program-card");
 const editor = (customElements.get("ebusd-time-program-card")! as unknown as { getConfigElement(): HTMLElement & { setConfig(c: CardConfig): void; hass?: Hass } }).getConfigElement();

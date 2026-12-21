@@ -17,8 +17,8 @@ const slots = (n: number) => plural(n, "przedział", "przedziały", "przedział�
 
 export const pl: Strings = {
   defaultTitle: "Program tygodniowy",
-  programNames: { z1: "Strefa 1", z2: "Strefa 2", z3: "Strefa 3", hwc: "Ciepła woda", cc: "Cyrkulacja", cool: "Chłodzenie", silent: "Tryb cichy" },
-  programShort: { z1: "S1", z2: "S2", z3: "S3", hwc: "CWU", cc: "CYRK", cool: "CHŁ", silent: "CICHY" },
+  programNames: { z1: "Strefa 1", z2: "Strefa 2", z3: "Strefa 3", hwc: "Ciepła woda", cc: "Cyrkulacja", cool1: "Chłodzenie Strefa 1", cool2: "Chłodzenie Strefa 2", cool3: "Chłodzenie Strefa 3", silent: "Tryb cichy" },
+  programShort: { z1: "S1", z2: "S2", z3: "S3", hwc: "CWU", cc: "CYRK", cool1: "CHŁ S1", cool2: "CHŁ S2", cool3: "CHŁ S3", silent: "CICHY" },
   issues: {
     invalid_time: (p) => `Nieprawidłowa godzina „${p.value}”`,
     start_24: () => "24:00 jest dozwolone tylko jako koniec",
@@ -136,7 +136,9 @@ export const pl: Strings = {
   cancelling: "Zatrzymanie po tym dniu …",
   saved: (d: string, n: number) => `Zapisano: ${d} (${days(n)}) – potwierdzone przez regulator`,
   restored: "Przywrócono poprzedni program",
-  coolingOffHint: "Czy chłodzenie jest włączone? Gdy jest wyłączone, regulator może nie zapisać programu chłodzenia. Włącz „Circuit 1 Cooling Enabled” w integracji aroTHERM & GeniaAir i spróbuj ponownie.",
+  coolingOffHint: (circuit: number) => `Czy chłodzenie jest włączone? Gdy jest wyłączone, regulator może nie zapisać programu chłodzenia. Włącz „Circuit ${circuit} Cooling Enabled” w integracji aroTHERM & GeniaAir i spróbuj ponownie.`,
+  coolingOff: (circuit: number) => `Chłodzenie jest wyłączone. Gdy jest wyłączone, regulator nie zapisuje programu chłodzenia. Włącz „Circuit ${circuit} Cooling Enabled” w integracji aroTHERM & GeniaAir.`,
+  checkAgain: "Sprawdź ponownie",
   failedAt: (day: string) => `Zapis przerwany: ${day}`,
   cancelled: "Zapis anulowany",
   cancelledHelp: (written: string) => (written ? `Już zapisano: ${written}.` : "Nie zapisano żadnego dnia."),

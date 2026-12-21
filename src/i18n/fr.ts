@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 plage" : `${n} plages`);
 
 export const fr: Strings = {
   defaultTitle: "Programme hebdomadaire",
-  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Eau chaude", cc: "Circulation", cool: "Rafraîchissement", silent: "Mode silencieux" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ECS", cc: "CIRC", cool: "RAFR", silent: "SIL" },
+  programNames: { z1: "Zone 1", z2: "Zone 2", z3: "Zone 3", hwc: "Eau chaude", cc: "Circulation", cool1: "Rafraîchissement Zone 1", cool2: "Rafraîchissement Zone 2", cool3: "Rafraîchissement Zone 3", silent: "Mode silencieux" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ECS", cc: "CIRC", cool1: "RAFR Z1", cool2: "RAFR Z2", cool3: "RAFR Z3", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Heure invalide « ${p.value} »`,
     start_24: () => "24:00 n’est autorisé que comme heure de fin",
@@ -128,7 +128,9 @@ export const fr: Strings = {
   cancelling: "Arrêt après ce jour …",
   saved: (d: string, n: number) => `Enregistré pour ${d} (${days(n)}) – confirmé par le régulateur`,
   restored: "Programme précédent restauré",
-  coolingOffHint: "Le rafraîchissement est-il activé ? Tant qu’il est désactivé, le régulateur peut ne pas enregistrer le programme de rafraîchissement. Activez « Rafraîchissement Circuit 1 activé » dans l’intégration aroTHERM & GeniaAir et réessayez.",
+  coolingOffHint: (circuit: number) => `Le rafraîchissement est-il activé ? Tant qu’il est désactivé, le régulateur peut ne pas enregistrer le programme de rafraîchissement. Activez « Rafraîchissement Circuit ${circuit} activé » dans l’intégration aroTHERM & GeniaAir et réessayez.`,
+  coolingOff: (circuit: number) => `Le rafraîchissement est désactivé. Tant qu’il est désactivé, le régulateur n’enregistre pas le programme de rafraîchissement. Activez « Rafraîchissement Circuit ${circuit} activé » dans l’intégration aroTHERM & GeniaAir.`,
+  checkAgain: "Vérifier à nouveau",
   failedAt: (day: string) => `Écriture interrompue au ${day}`,
   cancelled: "Écriture annulée",
   cancelledHelp: (written: string) => (written ? `Déjà écrit : ${written}.` : "Aucun jour n’a été écrit."),

@@ -22,6 +22,21 @@ export interface FakeOptions {
   failPublish?: boolean;
   /** Make the service actions (`vaillant_ebus`, `arotherm_genia_ebusd`) reject like HA does when the integration is not loaded. */
   noIntegration?: boolean;
+  /** Initial value of FakeEbusd.cooling. */
+  cooling?: CoolingSim;
+}
+
+/**
+ * Cooling switch (`Hc<n>CoolingEnabled`) of all circuits, `arotherm_genia_ebusd` only:
+ * - `on`: the real switch. While it is off the controller does not store slots of a cooling program
+ *   (clearing a day works), so the write fails when the integration reads the day back.
+ * - `report`: what `read_time_program` says in `enabled`. `none`: nothing, like versions before 1.5.1;
+ *   `state`: the switch, and a write while it is off is refused up front (1.5.1+); `unknown`: null
+ *   (switch could not be read), the write is attempted.
+ */
+export interface CoolingSim {
+  on: boolean;
+  report: "none" | "state" | "unknown";
 }
 
 interface Pending {
@@ -37,6 +52,8 @@ export class FakeEbusd {
   private controller = new Map<string, Slot[]>(); // `${prefix}|${day}` -> slots
   private pending = new Map<string, Pending>();
   private queue: Promise<void> = Promise.resolve();
+  /** Cooling switch and what the integration reports; can be changed at any time. */
+  cooling: CoolingSim;
 
   constructor(
     private readonly cfg: ResolvedConfig,
@@ -44,6 +61,7 @@ export class FakeEbusd {
     private readonly opts: FakeOptions = {},
   ) {
     this.states = { ...initial };
+    this.cooling = { on: true, report: "none", ...opts.cooling };
     const hass = this.hass();
     for (const spec of Object.values(PROGRAMS)) {
       const read = readProgram(hass, cfg, spec);
@@ -103,9 +121,23 @@ export class FakeEbusd {
     if (service === "read_time_program") {
       await sleep(this.opts.delay ?? 0);
       const days = Object.fromEntries(DAYS.map((d) => [d, out(this.controllerDay(spec, d))]));
-      return { context: {}, response: { program, circuit, temperature: !!spec.temp, days, incomplete: [] } };
+      const response: Record<string, unknown> = { program, circuit, temperature: !!spec.temp, days, incomplete: [] };
+      if (domain === "arotherm_genia_ebusd" && spec.coolingCircuit && this.cooling.report !== "none") {
+        response.enabled = this.cooling.report === "state" ? this.cooling.on : null;
+      }
+      return { context: {}, response };
     }
     if (service !== "write_time_program") return fail("service_not_found", `Action ${domain}.${service} not found.`);
+    // cooling switched off: the controller ignores slots of the cooling program (clearing a day works)
+    const c = spec.coolingCircuit;
+    const coolingOff = domain === "arotherm_genia_ebusd" && !!c && !this.cooling.on && ((data.slots as unknown[]) ?? []).length > 0;
+    // 1.5.1+: refused up front when the integration could confirm that cooling is off
+    if (coolingOff && this.cooling.report === "state") {
+      return fail(
+        "home_assistant_error",
+        `Cooling is disabled for circuit ${c} (Hc${c}CoolingEnabled): the controller does not store ${program} while cooling is off.`,
+      );
+    }
     const written: Record<string, unknown> = {};
     for (const day of (data.days as Day[]) ?? []) {
       const slots = ((data.slots as { start: string; end: string; temperature?: number }[]) ?? []).map((s): Slot => {
@@ -114,7 +146,7 @@ export class FakeEbusd {
         return slot;
       });
       await sleep((this.opts.delay ?? 0) * (Math.max(slots.length, 1) + 4)); // slot writes + read-back
-      if (!this.opts.ignoreWrites?.has(writeMessage(spec, day))) this.store(spec, day, slots);
+      if (!coolingOff && !this.opts.ignoreWrites?.has(writeMessage(spec, day))) this.store(spec, day, slots);
       const stored = this.controllerDay(spec, day);
       if (JSON.stringify(stored) !== JSON.stringify(slots)) {
         const done = Object.keys(written).join(", ") || "none";

@@ -17,8 +17,8 @@ const slots = (n: number) => plural(n, "інтервал", "інтервали",
 
 export const uk: Strings = {
   defaultTitle: "Тижнева програма",
-  programNames: { z1: "Зона 1", z2: "Зона 2", z3: "Зона 3", hwc: "Гаряча вода", cc: "Циркуляція", cool: "Охолодження", silent: "Тихий режим" },
-  programShort: { z1: "З1", z2: "З2", z3: "З3", hwc: "ГВП", cc: "ЦИРК", cool: "ОХОЛ", silent: "ТИХ" },
+  programNames: { z1: "Зона 1", z2: "Зона 2", z3: "Зона 3", hwc: "Гаряча вода", cc: "Циркуляція", cool1: "Охолодження Зона 1", cool2: "Охолодження Зона 2", cool3: "Охолодження Зона 3", silent: "Тихий режим" },
+  programShort: { z1: "З1", z2: "З2", z3: "З3", hwc: "ГВП", cc: "ЦИРК", cool1: "ОХОЛ З1", cool2: "ОХОЛ З2", cool3: "ОХОЛ З3", silent: "ТИХ" },
   issues: {
     invalid_time: (p) => `Неправильний час «${p.value}»`,
     start_24: () => "24:00 дозволено лише як кінець",
@@ -136,7 +136,9 @@ export const uk: Strings = {
   cancelling: "Зупинка після цього дня …",
   saved: (d: string, n: number) => `Збережено: ${d} (${days(n)}) – підтверджено регулятором`,
   restored: "Попередню програму відновлено",
-  coolingOffHint: "Чи увімкнено охолодження? Поки воно вимкнене, контролер може не зберегти програму охолодження. Увімкніть «Circuit 1 Cooling Enabled» в інтеграції aroTHERM & GeniaAir і спробуйте ще раз.",
+  coolingOffHint: (circuit: number) => `Чи увімкнено охолодження? Поки воно вимкнене, контролер може не зберегти програму охолодження. Увімкніть «Circuit ${circuit} Cooling Enabled» в інтеграції aroTHERM & GeniaAir і спробуйте ще раз.`,
+  coolingOff: (circuit: number) => `Охолодження вимкнено. Поки воно вимкнене, контролер не зберігає програму охолодження. Увімкніть «Circuit ${circuit} Cooling Enabled» в інтеграції aroTHERM & GeniaAir.`,
+  checkAgain: "Перевірити знову",
   failedAt: (day: string) => `Запис зупинено: ${day}`,
   cancelled: "Запис скасовано",
   cancelledHelp: (written: string) => (written ? `Уже записано: ${written}.` : "Жоден день не записано."),

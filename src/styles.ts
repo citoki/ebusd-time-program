@@ -888,6 +888,9 @@ export const cardStyles = css`
   .dot.warm {
     background: var(--etp-temp-warm);
   }
+  .dot.cool {
+    background: var(--etp-cool);
+  }
   .empty,
   .skeleton {
     padding: 18px 0;

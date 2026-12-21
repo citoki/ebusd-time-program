@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 franja" : `${n} franjas`);
 
 export const es: Strings = {
   defaultTitle: "Programa semanal",
-  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Agua caliente", cc: "Recirculación", cool: "Refrigeración", silent: "Modo silencioso" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "REC", cool: "REF", silent: "SIL" },
+  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Agua caliente", cc: "Recirculación", cool1: "Refrigeración Zona 1", cool2: "Refrigeración Zona 2", cool3: "Refrigeración Zona 3", silent: "Modo silencioso" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "REC", cool1: "REF Z1", cool2: "REF Z2", cool3: "REF Z3", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Hora no válida «${p.value}»`,
     start_24: () => "24:00 solo se permite como hora de fin",
@@ -128,7 +128,9 @@ export const es: Strings = {
   cancelling: "Parando después de este día …",
   saved: (d: string, n: number) => `Guardado en ${d} (${days(n)}) – confirmado por el regulador`,
   restored: "Programa anterior restaurado",
-  coolingOffHint: "¿Está activada la refrigeración? Mientras está desactivada, el controlador puede no guardar el programa de refrigeración. Active «Refrigeración habilitada (Circuito 1)» en la integración aroTHERM & GeniaAir y vuelva a intentarlo.",
+  coolingOffHint: (circuit: number) => `¿Está activada la refrigeración? Mientras está desactivada, el controlador puede no guardar el programa de refrigeración. Active «Refrigeración habilitada (Circuito ${circuit})» en la integración aroTHERM & GeniaAir y vuelva a intentarlo.`,
+  coolingOff: (circuit: number) => `La refrigeración está desactivada. Mientras lo esté, el controlador no guarda el programa de refrigeración. Active «Refrigeración habilitada (Circuito ${circuit})» en la integración aroTHERM & GeniaAir.`,
+  checkAgain: "Comprobar de nuevo",
   failedAt: (day: string) => `Escritura detenida en ${day}`,
   cancelled: "Escritura cancelada",
   cancelledHelp: (written: string) => (written ? `Ya escrito: ${written}.` : "No se escribió ningún día."),

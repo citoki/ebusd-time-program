@@ -10,7 +10,7 @@ import { resolveConfig, type CardConfig, type ProgramConfig } from "../config.js
 import { programAvailable } from "../model/programs.js";
 import type { ProgramId } from "../model/types.js";
 
-export const PROGRAM_IDS: readonly ProgramId[] = ["z1", "z2", "z3", "hwc", "cc", "cool", "silent"];
+export const PROGRAM_IDS: readonly ProgramId[] = ["z1", "z2", "z3", "hwc", "cc", "cool1", "cool2", "cool3", "silent"];
 export const isZone = (id: ProgramId): boolean => id === "z1" || id === "z2" || id === "z3";
 export const DEFAULT_PROGRAMS: readonly ProgramId[] = ["z1", "hwc", "cc"];
 
@@ -115,7 +115,7 @@ export function applies(s: EditorState, key: ScalarKey): boolean {
 
 /**
  * The programs the card shows with the current source. Programs the source doesn't offer
- * (cool/silent without arotherm_genia_ebusd) stay in `s.programs` but are hidden and not
+ * (cool1–3/silent without arotherm_genia_ebusd) stay in `s.programs` but are hidden and not
  * written, so switching the source back restores them. When none is left: the defaults,
  * as the card then uses them.
  */

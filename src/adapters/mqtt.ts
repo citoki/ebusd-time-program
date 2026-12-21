@@ -27,6 +27,12 @@ export interface ProgramRead {
   /** Entity ids that do not exist in HA (only filled when status is `missing`). */
   missing: string[];
   /**
+   * Cooling programs with a service source: whether cooling of the circuit is switched on
+   * (`read_time_program`'s `enabled`, aroTHERM & GeniaAir (eBUS) 1.5.1+). The controller does not
+   * store the program while it is off. null: unknown; absent: not reported (older integration).
+   */
+  enabled?: boolean | null;
+  /**
    * Days that can never be read as they are: the controller reports more slots than the
    * configuration can read (MQTT: no sensor for slot `message`; service: `incomplete`).
    * They stay null in `days`, so the card explains this instead of waiting forever.

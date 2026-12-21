@@ -11,6 +11,8 @@ export interface ApplyBarProps {
   /** slotDeltas(): only days whose slot count changes. */
   deltas: readonly SlotDelta[];
   dirty: boolean;
+  /** Apply is not possible for a reason shown elsewhere (cooling switched off). */
+  blocked?: boolean;
   /** Error that is not a validation issue, e.g. no service access. */
   notice?: string | null;
   onDiscard: () => void;
@@ -29,9 +31,9 @@ function deltaText(deltas: readonly SlotDelta[], plan: WritePlan): string {
     .join(" · ");
 }
 
-export function renderApplyBar({ plan, errors, deltas, dirty, notice, onDiscard, onApply }: ApplyBarProps): TemplateResult {
+export function renderApplyBar({ plan, errors, deltas, dirty, blocked: off, notice, onDiscard, onApply }: ApplyBarProps): TemplateResult {
   const n = plan.write.length;
-  const blocked = errors.length > 0 || n === 0;
+  const blocked = off || errors.length > 0 || n === 0;
   const selectionError = errors.find((e) => e.slot === undefined);
   const slotErrors = errors.filter((e) => e.slot !== undefined).length;
   return html`<div class="apply-bar" role="region" aria-label=${UI.change}>

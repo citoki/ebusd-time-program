@@ -24,7 +24,7 @@ export interface Slot {
 
 export type Week = Record<Day, Slot[]>;
 
-export type ProgramId = "z1" | "z2" | "z3" | "hwc" | "cc" | "cool" | "silent";
+export type ProgramId = "z1" | "z2" | "z3" | "hwc" | "cc" | "cool1" | "cool2" | "cool3" | "silent";
 
 export interface TempRange {
   min: number;
@@ -55,4 +55,9 @@ export interface ProgramSpec {
    * a slot with another temperature changes it for the whole week (issue #7).
    */
   sharedTempMessages?: readonly string[];
+  /**
+   * Cooling programs: the heating circuit whose "cooling enabled" switch must be on for the
+   * controller to store the program (`Hc<n>CoolingEnabled`, issue #29).
+   */
+  coolingCircuit?: 1 | 2 | 3;
 }

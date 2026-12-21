@@ -64,6 +64,8 @@ interface EditorContext {
   plan: WritePlan;
   /** Errors that block Apply. */
   errors: Issue[];
+  /** Cooling program whose cooling the integration reports as switched off: Apply is blocked. */
+  coolingOff: boolean;
 }
 
 export class EbusdTimeProgramCard extends LitElement {
@@ -308,7 +310,8 @@ export class EbusdTimeProgramCard extends LitElement {
     const issues = validateDay(slots, spec);
     const plan = planWrite(week, selected, slots, spec);
     const errors = [...issues, ...validateSelection(selected)].filter((i) => i.level === "error");
-    return { program, spec, days, week, loading, base, slots, dirty: own !== undefined, issues, plan, errors };
+    const coolingOff = isCoolingOff(spec, read);
+    return { program, spec, days, week, loading, base, slots, dirty: own !== undefined, issues, plan, errors, coolingOff };
   }
 
   // ---------- interaction ----------
@@ -442,8 +445,8 @@ export class EbusdTimeProgramCard extends LitElement {
   private _onApply = () => {
     const cfg = this._cfg;
     if (!cfg || this._busy) return;
-    const { plan, errors, week } = this._context(cfg);
-    if (errors.length || plan.write.length === 0) return;
+    const { plan, errors, week, coolingOff } = this._context(cfg);
+    if (errors.length || plan.write.length === 0 || coolingOff) return;
     // days a dismissed failed job may have touched: restore to what was there before it
     const kept = this._keptPrevious?.program === this._active ? this._keptPrevious.previous : {};
     this._keptPrevious = null;
@@ -464,6 +467,12 @@ export class EbusdTimeProgramCard extends LitElement {
   private _onCancelJob = () => this._runner?.cancel();
   private _onCloseJob = () => {
     this._job = null;
+  };
+
+  /** Read the active program again, e.g. after cooling was switched on. */
+  private _onCheckAgain = () => {
+    const cfg = this._cfg;
+    if (cfg && this._hass && isServiceSource(cfg.source)) void serviceStore.load(this._hass, cfg, cfg.programs[this._active]!.spec, 0);
   };
 
   private async _startJob(kind: JobKind, items: { day: Day; slots: Slot[] }[], previous: JobSnapshot["previous"]) {
@@ -537,6 +546,8 @@ export class EbusdTimeProgramCard extends LitElement {
       if (pageJobOwner === this) pageJobOwner = null;
     });
     this._runner = null;
+    // a cooling write may have failed because cooling is off: read the program (and its `enabled`) again
+    if (result.status === "failed" && service && spec.coolingCircuit) void serviceStore.load(hass, cfg, spec, 0);
     if (result.status === "done") {
       // close only this result, not a newer job or panel the user opened meanwhile
       clearTimeout(this._successTimer);
@@ -647,7 +658,12 @@ export class EbusdTimeProgramCard extends LitElement {
       now: this._nowMarker(),
       detail: day,
       showDetail: cfg.previewLabel,
-      alert: read?.status === "offline" ? UI.status.offline : unreadableHint(cfg, read, rows),
+      alert:
+        read?.status === "offline"
+          ? UI.status.offline
+          : isCoolingOff(spec, read)
+            ? UI.coolingOff(spec.coolingCircuit!)
+            : unreadableHint(cfg, read, rows),
     });
   }
 
@@ -690,6 +706,7 @@ export class EbusdTimeProgramCard extends LitElement {
           ${renderDayPicker({ selected, onToggle: this._onToggle, onPreset: this._onPreset })}
         </div>
         <div class="area-slots" ?inert=${busy}>
+          ${ctx.coolingOff ? this._renderCoolingOff(spec) : nothing}
           ${selected.length > 1 && !loading && !dirty ? this._renderBanner(ctx.base) : nothing}
           ${showEditor
             ? renderSlotList({
@@ -745,8 +762,7 @@ export class EbusdTimeProgramCard extends LitElement {
                     programName: programName(program),
                     verifyTimeoutS: cfg.verifyTimeout,
                     serviceLabel: isServiceSource(cfg.source) ? serviceLabel(cfg) : undefined,
-                    // writes to the cooling program fail while cooling is switched off (#29)
-                    failHint: cfg.programs[this._job.program]?.spec.id === "cool" ? UI.coolingOffHint : undefined,
+                    failHint: coolingFailHint(cfg.programs[this._job.program]?.spec, this._reads[this._job.program]),
                     onCancel: this._onCancelJob,
                     onRetry: this._onRetry,
                     onRestore: this._onRestore,
@@ -757,6 +773,7 @@ export class EbusdTimeProgramCard extends LitElement {
                     errors: ctx.errors,
                     deltas: slotDeltas(ctx.week, plan),
                     dirty,
+                    blocked: ctx.coolingOff,
                     notice: this._notice,
                     onDiscard: this._onDiscard,
                     onApply: this._onApply,
@@ -879,6 +896,14 @@ export class EbusdTimeProgramCard extends LitElement {
     });
   }
 
+  /** Cooling is switched off (integration's `enabled`): the controller would not store the program. */
+  private _renderCoolingOff(spec: ProgramSpec): TemplateResult {
+    return html`<div class="banner cooling-off" role="alert">
+      <span class="warn">⚠ ${UI.coolingOff(spec.coolingCircuit!)}</span>
+      <button class="btn small" @click=${this._onCheckAgain}>${UI.checkAgain}</button>
+    </div>`;
+  }
+
   private _renderBanner(base: SelectionDraft): TemplateResult {
     if (base.identical) {
       return html`<div class="banner info">✓ ${UI.sameProgram(selectionLabel(this._selected))}</div>`;
@@ -909,9 +934,24 @@ const sameExact = (a: readonly Slot[], b: readonly Slot[]) =>
 function infoText(spec: ProgramSpec, setback: number | null): string {
   if (spec.setbackMessages) return UI.hint.zone(setback);
   if (spec.id === "hwc") return UI.hint.hwc();
-  if (spec.id === "cool") return UI.hint.cool();
+  if (spec.coolingCircuit) return UI.hint.cool();
   if (spec.id === "silent") return UI.hint.silent();
   return UI.hint.cc();
+}
+
+/** A cooling program the integration reports as switched off (#29). */
+function isCoolingOff(spec: ProgramSpec, read: ProgramRead | undefined): boolean {
+  return spec.coolingCircuit !== undefined && read?.enabled === false;
+}
+
+/**
+ * Extra line after a failed write of a cooling program: cooling may be switched off. Only when
+ * the integration does not say whether it is (older than 1.5.1, or unknown): otherwise its error
+ * names the cause, and while cooling is off the card blocks writing anyway (#29).
+ */
+function coolingFailHint(spec: ProgramSpec | undefined, read: ProgramRead | undefined): string | undefined {
+  if (!spec?.coolingCircuit || typeof read?.enabled === "boolean") return undefined;
+  return UI.coolingOffHint(spec.coolingCircuit);
 }
 
 function sheetPatch(sheet: SheetState): Partial<Slot> {

@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 period" : `${n} perioder`);
 
 export const sv: Strings = {
   defaultTitle: "Veckoschema",
-  programNames: { z1: "Zon 1", z2: "Zon 2", z3: "Zon 3", hwc: "Varmvatten", cc: "Cirkulation", cool: "Kyla", silent: "Tyst läge" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "VVC", cool: "KYLA", silent: "TYST" },
+  programNames: { z1: "Zon 1", z2: "Zon 2", z3: "Zon 3", hwc: "Varmvatten", cc: "Cirkulation", cool1: "Kyla Zon 1", cool2: "Kyla Zon 2", cool3: "Kyla Zon 3", silent: "Tyst läge" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "VV", cc: "VVC", cool1: "KYLA Z1", cool2: "KYLA Z2", cool3: "KYLA Z3", silent: "TYST" },
   issues: {
     invalid_time: (p) => `Ogiltig tid ”${p.value}”`,
     start_24: () => "24:00 är bara tillåtet som sluttid",
@@ -128,7 +128,9 @@ export const sv: Strings = {
   cancelling: "Stoppar efter denna dag …",
   saved: (d: string, n: number) => `Sparat för ${d} (${days(n)}) – bekräftat av regulatorn`,
   restored: "Föregående program återställt",
-  coolingOffHint: "Är kylan påslagen? Så länge den är avstängd kanske regulatorn inte sparar kylprogrammet. Slå på ”Circuit 1 Cooling Enabled” i integrationen aroTHERM & GeniaAir och försök igen.",
+  coolingOffHint: (circuit: number) => `Är kylan påslagen? Så länge den är avstängd kanske regulatorn inte sparar kylprogrammet. Slå på ”Circuit ${circuit} Cooling Enabled” i integrationen aroTHERM & GeniaAir och försök igen.`,
+  coolingOff: (circuit: number) => `Kylan är avstängd. Så länge den är avstängd sparar regulatorn inte kylprogrammet. Slå på ”Circuit ${circuit} Cooling Enabled” i integrationen aroTHERM & GeniaAir.`,
+  checkAgain: "Kontrollera igen",
   failedAt: (day: string) => `Skrivningen stoppades vid ${day}`,
   cancelled: "Skrivning avbruten",
   cancelledHelp: (written: string) => (written ? `Redan skrivet: ${written}.` : "Ingen dag skrevs."),

@@ -9,8 +9,8 @@ const slots = (n: number) => (n === 1 ? "1 fascia" : `${n} fasce`);
 
 export const it: Strings = {
   defaultTitle: "Programma settimanale",
-  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Acqua calda", cc: "Ricircolo", cool: "Raffrescamento", silent: "Modalità silenziosa" },
-  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "RIC", cool: "RAFF", silent: "SIL" },
+  programNames: { z1: "Zona 1", z2: "Zona 2", z3: "Zona 3", hwc: "Acqua calda", cc: "Ricircolo", cool1: "Raffrescamento Zona 1", cool2: "Raffrescamento Zona 2", cool3: "Raffrescamento Zona 3", silent: "Modalità silenziosa" },
+  programShort: { z1: "Z1", z2: "Z2", z3: "Z3", hwc: "ACS", cc: "RIC", cool1: "RAFF Z1", cool2: "RAFF Z2", cool3: "RAFF Z3", silent: "SIL" },
   issues: {
     invalid_time: (p) => `Orario non valido «${p.value}»`,
     start_24: () => "24:00 è consentito solo come orario di fine",
@@ -128,7 +128,9 @@ export const it: Strings = {
   cancelling: "Interruzione dopo questo giorno …",
   saved: (d: string, n: number) => `Salvato per ${d} (${days(n)}) – confermato dalla centralina`,
   restored: "Programma precedente ripristinato",
-  coolingOffHint: "Il raffrescamento è attivo? Finché è spento, il regolatore potrebbe non salvare il programma di raffrescamento. Attivare «Raffrescamento Circuito 1 abilitato» nell’integrazione aroTHERM & GeniaAir e riprovare.",
+  coolingOffHint: (circuit: number) => `Il raffrescamento è attivo? Finché è spento, il regolatore potrebbe non salvare il programma di raffrescamento. Attivare «Raffrescamento Circuito ${circuit} abilitato» nell’integrazione aroTHERM & GeniaAir e riprovare.`,
+  coolingOff: (circuit: number) => `Il raffrescamento è spento. Finché è spento, il regolatore non salva il programma di raffrescamento. Attivare «Raffrescamento Circuito ${circuit} abilitato» nell’integrazione aroTHERM & GeniaAir.`,
+  checkAgain: "Verifica di nuovo",
   failedAt: (day: string) => `Scrittura interrotta a ${day}`,
   cancelled: "Scrittura annullata",
   cancelledHelp: (written: string) => (written ? `Già scritto: ${written}.` : "Nessun giorno è stato scritto."),
