@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:e2e": "node scripts/smoke.mjs",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "screenshot:docs": "node scripts/doc-shots.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1",

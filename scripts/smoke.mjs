@@ -4,6 +4,8 @@
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
+process.env.DEV_ARTIFACTS = "0"; // no README/docs rebuilds (scripts/dev-artifacts.mjs)
+
 const server = await createServer({ configFile: "vite.config.ts", root: "dev", logLevel: "error", server: { port: 0 } });
 await server.listen();
 const base = server.resolvedUrls.local[0];

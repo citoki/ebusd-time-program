@@ -106,7 +106,10 @@ export function mountSettingsBar(config: CardConfig, reconfigure: () => void): T
   head.className = "toolbar-head";
   const title = document.createElement("strong");
   title.textContent = "eBUSd Time Program Card – dev";
-  head.append(title, pageLink("Visual editor →", "editor.html"));
+  const links = document.createElement("span");
+  links.className = "page-links";
+  links.append(...docLinks(), pageLink("Visual editor →", "editor.html"));
+  head.append(title, links);
   bar.append(head);
   const row = (text: string): HTMLElement => {
     const t = document.createElement("span");
@@ -160,6 +163,21 @@ export function pageLink(text: string, path: string): HTMLAnchorElement {
   a.addEventListener("pointerdown", update);
   a.addEventListener("focus", update);
   return a;
+}
+
+/** Links (styled as buttons) to the README preview and the documentation, served by the dev server (scripts/dev-artifacts.mjs). */
+export function docLinks(): HTMLAnchorElement[] {
+  return [
+    ["README", "/readme/"],
+    ["Docs", "/docs/"],
+  ].map(([text, href]) => {
+    const a = document.createElement("a");
+    a.className = "page-link";
+    a.textContent = text!;
+    a.href = href!;
+    a.target = "_blank";
+    return a;
+  });
 }
 
 /** Sets a URL parameter, or removes it when it has the default value. */

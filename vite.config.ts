@@ -1,8 +1,11 @@
 import { defineConfig } from "vite";
+import { devArtifacts } from "./scripts/dev-artifacts.mjs";
 
 // `vite build` -> one self-contained ES module for HACS (lit bundled in).
-// `vite` (dev) serves dev/index.html with a mocked hass object.
+// `vite` (dev) serves dev/index.html with a mocked hass object, plus the README preview (/readme/) and the
+// documentation (/docs/), rebuilt on start when stale.
 export default defineConfig({
+  plugins: [devArtifacts()],
   build: {
     lib: {
       entry: "src/ebusd-time-program-card.ts",
