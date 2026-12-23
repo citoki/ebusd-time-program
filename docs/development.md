@@ -46,6 +46,7 @@ npm run test:e2e   # browser smoke test of the dev page (Playwright, starts its 
 npm run typecheck  # TypeScript
 npm run build      # dist/ebusd-time-program-card.js
 npm run screenshot -- shot.png "tab=1&layout=wide"   # screenshot of the dev page (Playwright)
+npm run screenshot:docs                                # README/docs screenshots in docs/assets (needs cwebp)
 ```
 
 The smoke test needs a browser once: `npx playwright install chromium`. It edits and writes a slot, saves the
@@ -86,7 +87,14 @@ The version lives in `package.json` only; the card reads it from there for the c
 ## Documentation
 
 The documentation is built with [Zensical](https://zensical.org) and published to GitHub Pages on every push to
-`main` that changes `docs/` or `zensical.toml`. To preview it locally:
+`main` that changes `docs/` or `zensical.toml`.
+
+The dev server also serves both: the **README** and **Docs** buttons at the top of the dev pages open
+http://localhost:5199/readme/ (the README as GitHub renders it, with the images from `docs/assets`) and
+http://localhost:5199/docs/. On start, the dev server rebuilds what is older than its sources:
+`readme-preview.html` from `README.md` (`scripts/preview-readme.sh`, needs the [GitHub CLI](https://cli.github.com))
+and `site/` from `docs/` (`uvx zensical build`, needs [uv](https://docs.astral.sh/uv/)). Changes made while it
+runs are picked up on the next start. For live reloading while writing the docs:
 
 ```sh
 uvx zensical serve     # or: pip install zensical && zensical serve

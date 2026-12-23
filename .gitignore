@@ -7,3 +7,4 @@ scripts/.x.mjs
 site/
 *-worktree
 ruleset.json
+readme-preview.html
